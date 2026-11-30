@@ -13,7 +13,8 @@ export enum MediaUsage {
   SiteLogo = 6,
   HeroMedia = 7,
   Gallery = 8,
-  PageBackground = 9
+  PageBackground = 9,
+  HeroProduct = 10
 }
 
 export enum SocialPlatform {
@@ -98,7 +99,21 @@ export interface PublicContactSettings {
 export interface MapLocation { name: string; address: string; latitude: number; longitude: number; }
 
 export interface HomeFeatureSettings {
+  heroTopText: string;
+  heroBottomText: string;
+  heroTopFontFamily: string;
+  heroBottomFontFamily: string;
+  heroTopFontSize: number;
+  heroBottomFontSize: number;
+  heroStyle: 'logo-only' | 'content' | 'product';
+  heroProductAlt: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroDescription: string;
+  heroButtons: HeroButton[];
   contactHeading: string;
+  contactEnabled: boolean;
+  socialEnabled: boolean;
   mapEyebrow: string;
   servicesEyebrow: string;
   servicesHeading: string;
@@ -125,7 +140,12 @@ export interface HomeFeatureSettings {
   mapZoom: number;
 }
 
+export interface HeroButton { label: string; destination: string; }
+
 export interface SiteBrandingSettings {
+  customFonts?: CustomFont[];
+  logoTintEnabled: boolean;
+  logoTintColor: string;
   buttonColor: string;
   buttonTextColor: string;
   pFontFamily: string;
@@ -145,6 +165,8 @@ export interface SiteBrandingSettings {
   h3FontSize: number;
   h3Color: string;
 }
+
+export interface CustomFont { id: string; family: string; name: string; contentUrl: string; contentType: string; }
 
 export interface ServiceOffering {
   id: string;
@@ -431,6 +453,7 @@ export class PublicApiService {
   private resolveBrandingSettings(settings: SiteBrandingSettings): SiteBrandingSettings {
     return {
       ...settings,
+      customFonts: (settings.customFonts ?? []).map(font => ({ ...font, contentUrl: this.resolveContentUrl(font.contentUrl) })),
       backgroundImage: settings.backgroundImage
         ? {
             ...settings.backgroundImage,

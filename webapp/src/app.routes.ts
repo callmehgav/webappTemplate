@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'menu',
+    title: 'Menu',
+    loadComponent: () => import('./app/components/menu/menu.component').then(m => m.MenuComponent)
+  },
+  {
     path: '',
     title: 'Home',
     loadComponent: () =>

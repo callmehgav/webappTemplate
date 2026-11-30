@@ -160,3 +160,10 @@ button:focus-visible { outline: 2px solid #356bd6; outline-offset: 2px; }
 }
 
 .navigation-item.active { background: color-mix(in srgb, var(--button-color, #356bd6) 16%, white); color: var(--button-color, #356bd6); }
+.navigation-group-label {
+  margin: 22px 18px 8px;
+  font: 600 12px/1.5 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #68758a;
+}

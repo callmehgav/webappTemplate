@@ -1,0 +1,71 @@
+@if (settings(); as config) {
+<fieldset class="hero-editor" [disabled]="saving() || imageSaving()">
+  <div class="hero-settings-layout">
+    <aside class="hero-preview-panel">
+      <app-site-preview [settings]="previewConfiguration()" [logo]="previewLogo()" [media]="previewMedia()"
+        [product]="previewProduct()" [imageLayout]="previewImageLayout()" [theme]="previewStyles()"></app-site-preview>
+    </aside>
+    <section class="settings-card hero-settings">
+      <div class="card-heading"><div><span class="eyebrow">First impression</span><h3>Hero style</h3><p>Show your logo, introduce your site, or feature a product. Product showcase uses the website background. Other styles use hero media when set, otherwise the website background.</p></div></div>
+      <label>Style
+        <select [(ngModel)]="config.heroStyle" (ngModelChange)="heroStyleChange.emit($event)">
+          <option value="logo-only">Logo only</option>
+          <option value="content">Content</option>
+          <option value="product">Product showcase</option>
+        </select>
+      </label>
+      @if (config.heroStyle !== 'product') {
+        <ng-container [ngTemplateOutlet]="mediaEditor()"></ng-container>
+      }
+      @if (config.heroStyle === 'product') {
+        <p>Background: website background. The hero image or video is not used for Product showcase.</p>
+      }
+      @if (config.heroStyle === 'content' || config.heroStyle === 'product') {
+        <label>Eyebrow text<input [(ngModel)]="config.heroEyebrow" maxlength="150" placeholder="A short introduction" /></label>
+        <div class="hero-text-controls">
+          <section class="hero-text-block">
+            <label>Top hero text<textarea [(ngModel)]="config.heroTopText" maxlength="250" rows="2" placeholder="The first part of your headline"></textarea></label>
+            <label>Top text font<select [(ngModel)]="config.heroTopFontFamily">
+              @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
+              @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
+            </select></label>
+            <label>Top text size (px)<input type="number" min="12" max="200" step="1" [(ngModel)]="config.heroTopFontSize" /></label>
+          </section>
+          <section class="hero-text-block">
+            <label>Bottom hero text<textarea [(ngModel)]="config.heroBottomText" maxlength="250" rows="2" placeholder="The second part of your headline"></textarea></label>
+            <label>Bottom text font<select [(ngModel)]="config.heroBottomFontFamily">
+              @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
+              @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
+            </select></label>
+            <label>Bottom text size (px)<input type="number" min="12" max="200" step="1" [(ngModel)]="config.heroBottomFontSize" /></label>
+          </section>
+          <small>These fonts and sizes apply only to the hero. Imported fonts are available here after importing them at the bottom of Site Styles. Leave either text block empty to hide it.</small>
+        </div>
+        @if (config.heroStyle === 'product') {
+          <p>The compact text and buttons fit within the photo height. Photos fill the frame; transparent product cutouts stay fully visible.</p>
+          <div class="product-image-editor">
+            @if (productPreview() || imageUrl(productImage()); as url) { <img class="product-image-preview" [src]="url" alt="Featured product preview" /> }
+            <label>Featured product image<input type="file" accept="image/png,image/webp,image/jpeg,image/gif" (change)="chooseImage($event, 'product')" /><small>Up to 10 MB. Use a photo or transparent cutout of any product, vehicle, building, or object.</small></label>
+            <label>Image description<input [(ngModel)]="config.heroProductAlt" maxlength="250" placeholder="Describe the featured item for screen readers" /></label>
+            @if (productImage()) { <button type="button" class="secondary" [disabled]="imageSaving()" (click)="removeSectionImage(10)">Remove saved product image</button> }
+          </div>
+        }
+        <label>Description<textarea [(ngModel)]="config.heroDescription" maxlength="1000" rows="3" placeholder="Tell visitors what you offer." ></textarea></label>
+        <div class="hero-button-editor">
+          <h4>Buttons</h4>
+          <p>Add up to four buttons. Editorial split stacks one to three buttons; four buttons use two rows of two. The first has a subtle highlight.</p>
+          @for (button of config.heroButtons; track $index; let index = $index) {
+            <div class="hero-button-row">
+              <label>Button {{ index + 1 }} label<input [(ngModel)]="button.label" maxlength="80" placeholder="Explore" /></label>
+              <label>Destination<input [(ngModel)]="button.destination" maxlength="500" placeholder="/menu, #contact, or https://example.com" /><small>Use a local route, #section, or external http(s) URL.</small></label>
+              <button type="button" class="secondary" (click)="removeHeroButton(index)">Remove button {{ index + 1 }}</button>
+            </div>
+          }
+          <button type="button" class="secondary" [disabled]="config.heroButtons.length >= 4" (click)="addHeroButton()">Add button</button>
+        </div>
+      }
+      <button type="button" [disabled]="saving() || imageSaving()" (click)="saveHero()">Save hero</button>
+    </section>
+  </div>
+</fieldset>
+} @else { <p>Loading hero settings…</p> }

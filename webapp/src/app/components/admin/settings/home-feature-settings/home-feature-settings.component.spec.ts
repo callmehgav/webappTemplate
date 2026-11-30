@@ -39,6 +39,17 @@ describe('Home feature save scopes', () => {
     expect(api.put.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({ servicesHeading: 'New services', galleryHeading: 'Unsaved gallery' }));
   });
 
+  it('defaults contact visibility to visible and leaves Social Links settings out of saves', async () => {
+    expect(component.settings()!.contactEnabled).toBeTrue();
+    component.settings()!.contactEnabled = false;
+    component.settings()!.socialEnabled = false;
+    spyOn(component, 'saveMedia').and.resolveTo(true);
+    await component.saveContactTile();
+    expect(api.put.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({ contactEnabled: false }));
+    expect(api.put.calls.mostRecent().args[1]).not.toEqual(jasmine.objectContaining({ socialEnabled: jasmine.anything() }));
+    expect(component.settings()!.socialEnabled).toBeFalse();
+  });
+
   it('saves all home settings, pending media, and About content', async () => {
     const media = spyOn(component, 'saveMedia').and.resolveTo(true);
     const content = jasmine.createSpy().and.resolveTo(true);

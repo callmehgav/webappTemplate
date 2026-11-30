@@ -27,7 +27,9 @@
 
   <div class="admin-layout">
     <nav class="admin-navigation" aria-label="Administrator settings">
-      @for (section of sections; track section.id) {
+      @for (group of navigationGroups; track group.label) {
+        @if (group.label) { <h3 class="navigation-group-label">{{ group.label }}</h3> }
+        @for (section of group.sections; track section.id) {
         <button
           type="button"
           class="navigation-item"
@@ -37,6 +39,7 @@
           <span class="navigation-label">{{ section.label }}</span>
           <span class="navigation-description">{{ section.description }}</span>
         </button>
+        }
       }
     </nav>
 

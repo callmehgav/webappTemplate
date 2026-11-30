@@ -1,0 +1,23 @@
+:host { display: block; color: var(--p-color, #514252); }
+.menu-section { max-width: 1280px; margin: 0 auto; padding: 80px 28px; }
+.full-menu { min-height: 80svh; padding-top: 120px; }
+.menu-heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 40px; }
+.menu-heading h1, .menu-heading h2 { margin: 0; font-size: clamp(2.3rem, 4.5vw, 4rem); line-height: 1.1; }
+.menu-heading p { max-width: 650px; line-height: 1.65; }
+.eyebrow { color: var(--accent-strong); letter-spacing: .13em; text-transform: uppercase; font-size: .85rem; }
+.menu-link { flex-shrink: 0; padding: 12px 20px; border: 1px solid var(--button-color); border-radius: 6px; background: var(--button-color); color: var(--button-text-color); text-decoration: none; }
+.category-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+.category-links a { padding: 9px 16px; border: 1px solid currentColor; border-radius: 30px; color: var(--h2-color); text-decoration: none; }
+.menu-category { margin-bottom: 40px; scroll-margin-top: 100px; }
+.menu-category > h2 { font-size: 1.8rem; margin: 0 0 24px; }
+.menu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.menu-item { overflow: hidden; border: 1px solid rgba(100, 85, 70, .15); border-radius: 16px; background: rgba(255, 255, 255, .55); }
+.menu-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.item-copy { padding: 24px; }
+.item-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.item-heading h3 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.price { white-space: nowrap; color: var(--h3-color); font-weight: 600; font-variant-numeric: tabular-nums; }
+.item-copy p { margin: 14px 0 0; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 950px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } .menu-heading { align-items: start; flex-direction: column; } .menu-section { padding-inline: 20px; } }

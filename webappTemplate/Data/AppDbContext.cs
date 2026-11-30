@@ -16,6 +16,8 @@ namespace webappTemplate.Data
 
         public DbSet<MediaItem> MediaItems =>
             Set<MediaItem>();
+        public DbSet<CustomFont> CustomFonts => Set<CustomFont>();
+        public DbSet<HeaderSettings> HeaderSettings => Set<HeaderSettings>();
 
 
         public DbSet<SocialLink> SocialLinks =>
@@ -44,6 +46,8 @@ namespace webappTemplate.Data
 
         public DbSet<ServiceOffering> ServiceOfferings =>
             Set<ServiceOffering>();
+        public DbSet<MenuEntry> MenuEntries => Set<MenuEntry>();
+        public DbSet<MenuSettings> MenuSettings => Set<MenuSettings>();
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
@@ -60,6 +64,29 @@ namespace webappTemplate.Data
             ConfigureHomeFeatures(modelBuilder);
             ConfigureSiteBranding(modelBuilder);
             ConfigureServiceOfferings(modelBuilder);
+            modelBuilder.Entity<HeaderSettings>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Alignment).HasMaxLength(10).IsRequired();
+                entity.Property(x => x.ButtonsJson).IsRequired();
+            });
+            modelBuilder.Entity<CustomFont>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Name).HasMaxLength(80).IsRequired();
+                entity.Property(x => x.FontData).HasColumnType("BLOB").IsRequired();
+                entity.Property(x => x.ContentType).HasMaxLength(40).IsRequired();
+            });
+            modelBuilder.Entity<MenuSettings>().HasKey(x => x.Id);
+            modelBuilder.Entity<MenuEntry>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Title).HasMaxLength(150).IsRequired();
+                entity.Property(x => x.Summary).HasMaxLength(1000).IsRequired();
+                entity.Property(x => x.Category).HasMaxLength(80).IsRequired();
+                entity.HasIndex(x => x.DisplayOrder);
+                entity.HasOne(x => x.MediaItem).WithMany().HasForeignKey(x => x.MediaItemId).OnDelete(DeleteBehavior.SetNull);
+            });
         }
 
         private static void ConfigureServiceOfferings(ModelBuilder modelBuilder)
@@ -102,6 +129,12 @@ namespace webappTemplate.Data
             {
                 entity.ToTable("HomeFeatureSettings");
                 entity.HasKey(x => x.Id);
+                entity.Property(x => x.HeroTopText).HasMaxLength(250).HasDefaultValue("").IsRequired();
+                entity.Property(x => x.HeroBottomText).HasMaxLength(250).HasDefaultValue("").IsRequired();
+                entity.Property(x => x.HeroTopFontFamily).HasMaxLength(100).HasDefaultValue("Georgia").IsRequired();
+                entity.Property(x => x.HeroBottomFontFamily).HasMaxLength(100).HasDefaultValue("Georgia").IsRequired();
+                entity.Property(x => x.HeroTopFontSize).HasDefaultValue(88);
+                entity.Property(x => x.HeroBottomFontSize).HasDefaultValue(88);
                 entity.Property(x => x.YouTubeUrl).HasMaxLength(500).IsRequired();
                 entity.Property(x => x.YouTubeHeading).HasMaxLength(150).IsRequired();
                 entity.Property(x => x.LocationName).HasMaxLength(150).IsRequired();
@@ -232,7 +265,7 @@ namespace webappTemplate.Data
 
                     table.HasCheckConstraint(
                         "CK_MediaItems_Usage",
-                        "\"Usage\" >= 0 AND \"Usage\" <= 9");
+                        "\"Usage\" >= 0 AND \"Usage\" <= 10");
 
                     table.HasCheckConstraint(
                         "CK_MediaItems_FocalPointX",

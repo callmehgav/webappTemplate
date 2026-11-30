@@ -1,6 +1,7 @@
 @if (settings(); as config) {
   <fieldset class="home-editors" [disabled]="savingEverything()">
   <div class="feature-grid">
+
     <section class="settings-card">
       <div class="card-heading">
         <div><span class="eyebrow">Offerings</span><h3>Services</h3><p>Show editable service cards on the home page.</p></div>
@@ -90,17 +91,7 @@
     </section>
 
     <section class="settings-card media-card">
-      <div class="card-heading"><div><span class="eyebrow">About</span><h3>About photo</h3><p>Use a dedicated venue or team photo instead of the site logo.</p></div></div>
-      @if (imageUrl(aboutImage()); as url) { <img class="section-image-preview" [src]="url" alt="Current About photo" /> }
-      <label>Choose image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="chooseImage($event, 'about')" /></label>
-      <div class="media-actions">
-        @if (aboutImage()) { <button type="button" class="secondary" [disabled]="imageSaving()" (click)="removeSectionImage(3)">Remove</button> }
-        <button type="button" [disabled]="!aboutFile() || imageSaving()" (click)="saveMedia(3)">Save About photo</button>
-      </div>
-    </section>
-
-    <section class="settings-card media-card">
-      <div class="card-heading"><div><span class="eyebrow">Contact</span><h3>Contact background</h3><p>Add atmosphere behind the contact form while retaining readability.</p></div></div>
+      <div class="card-heading"><div><span class="eyebrow">Contact</span><h3>Contact</h3><p>Add atmosphere behind the contact form while retaining readability.</p></div><label class="switch-row"><input type="checkbox" [(ngModel)]="config.contactEnabled" /><span>Show on home page</span></label></div>
       <label>Heading<input [(ngModel)]="config.contactHeading" maxlength="1000" /></label>
       @if (imageUrl(contactImage()); as url) { <img class="section-image-preview" [src]="url" alt="Current Contact background" /> }
       <label>Choose image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="chooseImage($event, 'contact')" /></label>
@@ -109,13 +100,17 @@
         <button type="button" [disabled]="saving() || imageSaving()" (click)="saveContactTile()">Save contact section</button>
       </div>
     </section>
-    <section class="settings-card">
-      <div class="card-heading"><div><span class="eyebrow">Social</span><h3>Stay connected</h3></div></div>
-      <label>Section label<input [(ngModel)]="config.socialEyebrow" maxlength="1000" /></label>
-      <label>Heading<input [(ngModel)]="config.socialHeading" maxlength="1000" /></label>
-      <button type="button" [disabled]="saving()" (click)="saveTile(['socialEyebrow','socialHeading'])">Save social section</button>
+    <section class="settings-card about-content-tile"><app-content-settings #aboutContent [aboutImageUrl]="aboutPreviewUrl() || imageUrl(aboutImage())">
+    <section about-photo-controls class="about-photo-controls">
+      <div class="card-heading"><div><span class="eyebrow">About</span><h3>About photo</h3><p>Use a dedicated venue or team photo instead of the site logo.</p></div></div>
+      <label>Choose image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="chooseImage($event, 'about')" /></label>
+      <div class="media-actions">
+        @if (aboutImage()) { <button type="button" class="secondary" [disabled]="imageSaving()" (click)="removeSectionImage(3)">Remove</button> }
+        <button type="button" [disabled]="!aboutFile() || imageSaving()" (click)="saveMedia(3)">Save About photo</button>
+      </div>
     </section>
-    <section class="settings-card about-content-tile"><app-content-settings #aboutContent></app-content-settings></section>
+
+</app-content-settings></section>
   </div>
 
   </fieldset>

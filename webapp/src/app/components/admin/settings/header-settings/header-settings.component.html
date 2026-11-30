@@ -1,0 +1,56 @@
+@if (settings(); as config) {
+  <div class="header-settings-layout">
+    <aside class="header-preview-panel">
+      <app-site-preview [headerSettings]="previewConfiguration()"></app-site-preview>
+    </aside>
+  <section class="settings-card">
+    <header><h3>Header navigation</h3><p>Add links to routes, sections, or external websites. The header background stays transparent.</p></header>
+    <small>Home stays leftmost and login/settings stays rightmost within the chosen bounds.</small>
+    <fieldset [disabled]="saving()">
+      <label class="toggle"><input type="checkbox" [(ngModel)]="config.enabled" />Show header navigation</label>
+      <label>Navigation alignment<select [(ngModel)]="config.alignment"><option value="center">Centered</option><option value="right">Right aligned</option></select></label>
+      <label class="toggle"><input type="checkbox" [(ngModel)]="config.insetEnabled" />Enable desktop inset bounds for all header buttons</label>
+      <label>Edge inset · {{ config.insetPercent }}%<input type="range" min="0" max="100" step="1" [disabled]="!config.insetEnabled" [(ngModel)]="config.insetPercent" /><small>Desktop bounds scale with the hero content. 0% aligns with its outer edges; at 100%, Home and login/settings meet in the center. Navigation moves below at tight insets. Tablet and mobile always keep the icons at the outside edges.</small></label>
+      <section class="button-editor">
+        <h4>Custom buttons</h4>
+        <p>Home and login/settings are permanent. Add up to eight additional buttons and arrange their order.</p>
+        @for (button of config.buttons; track $index; let index = $index) {
+          <div class="button-row">
+            <label class="toggle"><input type="checkbox" [(ngModel)]="button.enabled" />Show button {{ index + 1 }}</label>
+            <label>Label<input type="text" [(ngModel)]="button.label" maxlength="60" placeholder="Our story" /></label>
+            <label>Link to
+              <select [ngModel]="destinationChoice(button)" (ngModelChange)="selectDestination(button, $event)">
+                <option value="" disabled>Choose a destination</option>
+                @for (group of destinationGroups; track group.label) {
+                  <optgroup [label]="group.label">
+                    @for (option of group.options; track option.destination) {
+                      <option [value]="option.destination">{{ option.label }} · {{ option.destination }}</option>
+                    }
+                  </optgroup>
+                }
+                <option value="__custom__">Custom route, #section, or external URL…</option>
+              </select>
+              <small>Section links scroll to the homepage. Enable the matching section in Home Features or Menu so it is available.</small>
+            </label>
+            @if (destinationChoice(button) === '__custom__') {
+              <label>Custom destination<input type="text" [(ngModel)]="button.destination" maxlength="500" placeholder="/menu, #my-section, or https://example.com" /></label>
+            }
+            <div class="row-actions">
+              <button type="button" class="secondary" [disabled]="index === 0" (click)="moveButton(index, -1)" [attr.aria-label]="'Move button ' + (index + 1) + ' earlier'">Move earlier</button>
+              <button type="button" class="secondary" [disabled]="index === config.buttons.length - 1" (click)="moveButton(index, 1)" [attr.aria-label]="'Move button ' + (index + 1) + ' later'">Move later</button>
+              <button type="button" class="secondary" (click)="removeButton(index)">Remove</button>
+            </div>
+          </div>
+        }
+        <button type="button" class="secondary" [disabled]="config.buttons.length >= 8" (click)="addButton()">Add button</button>
+      </section>
+      <button type="button" (click)="save()">{{ saving() ? 'Saving…' : 'Save header' }}</button>
+    </fieldset>
+    @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+    @if (success()) { <p role="status">{{ success() }}</p> }
+  </section>
+  </div>
+} @else {
+  <p>{{ error() || 'Loading header settings…' }}</p>
+  @if (error()) { <button type="button" (click)="load()">Retry</button> }
+}

@@ -1,9 +1,35 @@
 import { Injectable } from '@angular/core';
+import { CustomFont } from './public-api.service';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SiteBrandingService {
+  private readonly customFaces = new Map<string, { face: FontFace; url: string }>();
+
+  registerFonts(fonts: CustomFont[]): void {
+    if (typeof FontFace === 'undefined' || !document.fonts) return;
+    const families = new Set(fonts.map(font => font.family));
+    for (const [family, entry] of this.customFaces) {
+      if (!families.has(family)) {
+        document.fonts.delete(entry.face);
+        this.customFaces.delete(family);
+      }
+    }
+    for (const font of fonts) {
+      // Admin save responses use /api paths; public settings already contain absolute URLs.
+      // Both must identify the same face, including when API and website use different ports.
+      const apiOrigin = new URL(environment.apiUrl, window.location.origin).origin;
+      const url = new URL(font.contentUrl, apiOrigin).href;
+      const previous = this.customFaces.get(font.family);
+      if (previous?.url === url && previous.face.status !== 'error') continue;
+      if (previous) document.fonts.delete(previous.face);
+      const face = new FontFace(font.family, `url("${this.escapeCssUrl(url)}")`, { display: 'swap' });
+      document.fonts.add(face);
+      this.customFaces.set(font.family, { face, url });
+    }
+  }
   setFavicon(url: string, contentType: string): void {
     const currentIcon = document.querySelector<HTMLLinkElement>(
       'link[rel="icon"]'
@@ -23,13 +49,12 @@ export class SiteBrandingService {
     imageUrl: string | null,
     useAmbientBackground = true
   ): void {
-    const root = document.documentElement;
-    root.style.setProperty('--site-background-color', backgroundColor);
-    root.style.setProperty(
-      '--site-background-image',
-      imageUrl ? `url("${this.escapeCssUrl(imageUrl)}")` : 'none'
-    );
+    for (const [property, value] of Object.entries(this.backgroundStyles(backgroundColor, imageUrl, useAmbientBackground))) {
+      document.documentElement.style.setProperty(property, value);
+    }
+  }
 
+  backgroundStyles(backgroundColor: string, imageUrl: string | null, useAmbientBackground = true): Record<string, string> {
     const [firstBloom, secondBloom] = useAmbientBackground
       ? [
           this.createAmbientColor(backgroundColor, -22, 14, 9, 0.22),
@@ -37,21 +62,27 @@ export class SiteBrandingService {
         ]
       : ['transparent', 'transparent'];
 
-    root.style.setProperty('--site-ambient-first', firstBloom);
-    root.style.setProperty('--site-ambient-second', secondBloom);
-    root.style.setProperty(
-      '--site-ambient-light',
-      useAmbientBackground ? 'rgba(255, 255, 255, 0.2)' : 'transparent'
-    );
+    return {
+      '--site-background-color': backgroundColor,
+      '--site-background-image': imageUrl ? `url("${this.escapeCssUrl(imageUrl)}")` : 'none',
+      '--site-ambient-first': firstBloom,
+      '--site-ambient-second': secondBloom,
+      '--site-ambient-light': useAmbientBackground ? 'rgba(255, 255, 255, 0.2)' : 'transparent'
+    };
   }
 
   applyTypography(settings: {
+    customFonts?: CustomFont[];
+    logoTintEnabled?: boolean; logoTintColor?: string;
     buttonColor?: string; buttonTextColor?: string; pFontFamily?: string; pFontSize?: number; pColor?: string;
     h1FontFamily: string; h1FontSize: number; h1Color: string;
     h2FontFamily: string; h2FontSize: number; h2Color: string;
     h3FontFamily: string; h3FontSize: number; h3Color: string;
   }): void {
+    if (settings.customFonts) this.registerFonts(settings.customFonts);
     const root = document.documentElement;
+    root.style.setProperty('--logo-tint-color', settings.logoTintColor ?? '#382015');
+    root.style.setProperty('--logo-filter', settings.logoTintEnabled ? 'url("#site-logo-tint")' : 'none');
     root.style.setProperty('--button-color', settings.buttonColor ?? '#356bd6');
     root.style.setProperty('--button-text-color', settings.buttonTextColor ?? '#ffffff');
     root.style.setProperty('--accent', settings.buttonColor ?? '#356bd6');
@@ -71,7 +102,8 @@ export class SiteBrandingService {
     root.style.setProperty('--h3-color', settings.h3Color);
   }
 
-  private fontStack(font: string): string {
+  fontStack(font: string): string {
+    if (font === 'Caveat') return '"Caveat", "Segoe Print", cursive';
     if (font === 'system-ui') return 'system-ui, sans-serif';
     const safe = font.replace(/["'\\]/g, '');
     return `"${safe}", Georgia, serif`;

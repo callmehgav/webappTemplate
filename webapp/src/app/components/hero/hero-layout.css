@@ -1,0 +1,11 @@
+/* Shared desktop geometry keeps the header and editorial hero in proportion. */
+.hero.editorial-style, .app-header {
+  --editorial-page-width: var(--page-preview-width, 100cqw);
+  --editorial-height: min(var(--hero-viewport-height, 100svh), 920px);
+  --editorial-top-space: clamp(96px, calc(var(--editorial-height) * .137), 148px);
+  --editorial-bottom-space: clamp(32px, calc(var(--editorial-height) * .061), 66px);
+  --editorial-photo-height: max(240px, calc(var(--editorial-height) - var(--editorial-top-space) - var(--editorial-bottom-space)));
+  --editorial-column-gap: clamp(48px, calc(var(--editorial-page-width) * .07), 128px);
+  --editorial-side-padding: clamp(24px, calc(var(--editorial-page-width) * .05), 88px);
+  --editorial-shell-width: min(calc(var(--editorial-page-width) - 2 * var(--editorial-side-padding)), 1304px, calc(var(--editorial-photo-height) * 1.3714286 + var(--editorial-column-gap)));
+}

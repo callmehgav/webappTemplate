@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { LocationPickerComponent } from './location-picker.component';
 import { ConfirmationService } from '../../../../services/confirmation.service';
@@ -18,7 +18,7 @@ interface AdminMediaItem { id: string; contentUrl: string; contentType: string; 
   styleUrls: ['./home-feature-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeFeatureSettingsComponent implements OnInit {
+export class HomeFeatureSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(ContentSettingsComponent) private contentEditor?: ContentSettingsComponent;
   private savedSettings: HomeFeatureSettings | null = null;
   readonly settings = signal<HomeFeatureSettings | null>(null);
@@ -28,6 +28,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
   readonly aboutImage = signal<AdminMediaItem | null>(null);
   readonly contactImage = signal<AdminMediaItem | null>(null);
   readonly aboutFile = signal<File | null>(null);
+  readonly aboutPreviewUrl = signal<string | null>(null);
   readonly contactFile = signal<File | null>(null);
   readonly imageSaving = signal(false);
 
@@ -42,6 +43,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
     this.api.get<HomeFeatureSettings>('/home-features').subscribe({
       next: settings => {
         settings.locations = settings.locations?.length ? settings.locations : [{ name: settings.locationName, address: settings.locationAddress, latitude: settings.latitude, longitude: settings.longitude }];
+        settings.contactEnabled ??= true;
         this.savedSettings = structuredClone(settings);
         this.settings.set(settings);
       },
@@ -58,6 +60,17 @@ export class HomeFeatureSettingsComponent implements OnInit {
   chooseImage(event: Event, target: 'about' | 'contact'): void {
     const file = (event.target as HTMLInputElement).files?.[0] ?? null;
     (target === 'about' ? this.aboutFile : this.contactFile).set(file);
+    if (target === 'about') {
+      this.clearAboutPreview();
+      this.aboutPreviewUrl.set(file ? URL.createObjectURL(file) : null);
+    }
+  }
+
+  ngOnDestroy(): void { this.clearAboutPreview(); }
+  private clearAboutPreview(): void {
+    const url = this.aboutPreviewUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.aboutPreviewUrl.set(null);
   }
 
   async removeSectionImage(usage: 3 | 4): Promise<void> {
@@ -66,6 +79,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
     this.api.delete<{ success: boolean }>(`/admin/media/section-image/${usage}`).subscribe({
       next: () => {
         (usage === 3 ? this.aboutImage : this.contactImage).set(null);
+        if (usage === 3) { this.aboutFile.set(null); this.clearAboutPreview(); }
         this.imageSaving.set(false);
         this.toast.show('Section image removed.', 'success');
       },
@@ -83,6 +97,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
   addLocation(): void {
     this.settings.update(value => value ? { ...value, locations: [...value.locations, { name: '', address: '', latitude: 0, longitude: 0 }] } : value);
   }
+
   resetLocations(): void {
     const saved = this.savedSettings;
     if (!saved) return;
@@ -102,7 +117,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
     this.settings.update(value => value ? { ...value, locations: value.locations.filter((_, i) => i !== index) } : value);
   }
   async saveContactTile(): Promise<void> {
-    if (await this.saveTile(['contactHeading'])) await this.saveMedia(4);
+    if (await this.saveTile(['contactHeading', 'contactEnabled'])) await this.saveMedia(4);
   }
   async saveMedia(usage: 3 | 4): Promise<boolean> {
     const file = usage === 3 ? this.aboutFile() : this.contactFile();
@@ -113,6 +128,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
       const item = await firstValueFrom(this.api.put<AdminMediaItem>(`/admin/media/section-image/${usage}`, body));
       (usage === 3 ? this.aboutImage : this.contactImage).set(item);
       (usage === 3 ? this.aboutFile : this.contactFile).set(null);
+      if (usage === 3) this.clearAboutPreview();
       this.toast.show(usage === 3 ? 'About photo saved.' : 'Contact background saved.', 'success');
       return true;
     } catch { this.toast.show('The image could not be saved.', 'error'); return false; }
@@ -125,7 +141,7 @@ export class HomeFeatureSettingsComponent implements OnInit {
     const payload = keys ? { ...this.savedSettings, ...Object.fromEntries(keys.map(key => [key, snapshot[key]])) } : snapshot;
     this.saving.set(true);
     try {
-      const value = await firstValueFrom(this.api.put<HomeFeatureSettings>('/home-features/admin/settings', payload));
+      const value = await firstValueFrom(this.api.put<HomeFeatureSettings>('/home-features/admin/settings', Object.fromEntries(Object.entries(payload).filter(([key]) => !key.startsWith('hero') && !key.startsWith('social')))));
       this.savedSettings = structuredClone(value);
       this.publicApi.updateHomeFeatureSettingsCache(value);
       this.toast.show(keys ? 'Tile saved.' : 'Home feature settings saved.', 'success');

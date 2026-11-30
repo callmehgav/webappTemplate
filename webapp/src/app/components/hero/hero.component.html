@@ -1,5 +1,5 @@
-<section class="hero" [class.scrolled]="scrolled">
-  @if (heroMedia(); as media) {
+<section [ngStyle]="headingStyles()" class="hero" [class.scrolled]="!preview() && scrolled && (!displayedSettings() || displayedSettings()?.heroStyle === 'logo-only')" [class.content-style]="displayedSettings()?.heroStyle === 'content'" [class.product-style]="displayedSettings()?.heroStyle === 'product'" [class.editorial-style]="displayedSettings()?.heroStyle === 'product'" [class.website-background]="!activeHeroMedia()">
+  @if (activeHeroMedia(); as media) {
     @if (isVideo(media)) {
       <video
         class="bg-video"
@@ -16,15 +16,76 @@
         [src]="media.contentUrl"
         [alt]="media.altText || 'Hero background'" />
     }
-  } @else {
-    <div class="hero-background-placeholder"></div>
   }
 
+  @if (displayedSettings(); as config) {
+    @if (config.heroStyle === 'product') {
+        <div class="editorial-shell" [class.editorial-no-image]="!displayedProduct()">
+          <div #editorialCopy class="editorial-copy">
+          <div #editorialCopyInner class="editorial-copy-inner">
+            @if (displayedLogo() || config.heroEyebrow) {
+            <div class="editorial-intro">
+            @if (displayedLogo(); as logo) { <img class="editorial-logo site-logo-image" [src]="logo" [alt]="config.heroTitle || 'Site logo'" /> }
+            @if (config.heroEyebrow) { <p class="editorial-eyebrow">{{ config.heroEyebrow }}</p> }
+            </div>
+            }
+            <h1 class="editorial-title" [attr.aria-label]="headingLabel(config)"><ng-container *ngTemplateOutlet="heroHeadline; context: { $implicit: config }"></ng-container></h1>
+            @if (config.heroDescription || config.heroButtons.length) {
+            <div class="editorial-footer">
+            @if (config.heroDescription) { <p class="editorial-description">{{ config.heroDescription }}</p> }
+            @if (config.heroButtons.length) {
+              <div class="editorial-actions" [class.four-buttons]="config.heroButtons.length === 4">
+                @for (button of config.heroButtons; track $index) {
+                  @if (isExternalLink(button.destination)) {
+                    <a [href]="button.destination" [class.editorial-primary]="$first">{{ button.label }}</a>
+                  } @else {
+                  <a [routerLink]="buttonLink(button.destination)" [class.editorial-primary]="$first"
+                    (click)="navigateToSection($event, button.destination)">
+                    {{ button.label }}
+                  </a>
+                  }
+                }
+              </div>
+            }
+            </div>
+            }
+          </div>
+          </div>
+          @if (displayedProduct(); as product) {
+            <figure #editorialVisual class="editorial-visual" [class.editorial-cutout]="displayedImageLayout() === 'cutout'">
+              <img class="editorial-image" [src]="product.contentUrl" [alt]="config.heroProductAlt || headingLabel(config)" fetchpriority="high" />
+            </figure>
+          }
+        </div>
+    }
+    @if (config.heroStyle === 'content') {
+      <div class="hero-content">
+        @if (displayedLogo(); as logo) { <img class="hero-content-logo site-logo-image" [src]="logo" alt="Site logo" /> }
+        @if (config.heroEyebrow) { <p class="hero-eyebrow">{{ config.heroEyebrow }}</p> }
+        <h1 [attr.aria-label]="headingLabel(config)"><ng-container *ngTemplateOutlet="heroHeadline; context: { $implicit: config }"></ng-container></h1>
+        @if (config.heroDescription) { <p class="hero-description">{{ config.heroDescription }}</p> }
+        @if (config.heroButtons.length) {
+          <div class="content-actions">
+            @for (button of config.heroButtons; track $index) {
+              @if (isExternalLink(button.destination)) {
+                <a [href]="button.destination" [class.content-primary]="$first">{{ button.label }}</a>
+              } @else {
+              <a [routerLink]="buttonLink(button.destination)"
+                [class.content-primary]="$first" (click)="navigateToSection($event, button.destination)">{{ button.label }}</a>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+
+  @if (!displayedSettings() || displayedSettings()?.heroStyle === 'logo-only') {
   <div class="logo-wrapper">
-    <img [src]="logoUrl()" alt="Site logo" />
+    @if (displayedLogo(); as logo) { <img class="site-logo-image" [src]="logo" alt="Site logo" /> }
   </div>
 
-  <div class="hero-actions" [class.visible]="showCTAs()">
+  <div class="hero-actions" [class.visible]="preview() || showCTAs()">
     <a routerLink="/book" class="primary-action">
       <span class="action-icon" aria-hidden="true">◷</span>
       View calendar · {{ bookingLabel() }}
@@ -39,4 +100,9 @@
       <span class="down-arrow" aria-hidden="true">↓</span>
     </button>
   </div>
+  }
 </section>
+<ng-template #heroHeadline let-config>
+  @if (topText(config)) { <span class="hero-top-text">{{ topText(config) }}</span> }
+  @if (config.heroBottomText) { <span class="hero-bottom-text">{{ config.heroBottomText }}</span> }
+</ng-template>

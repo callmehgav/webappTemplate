@@ -55,6 +55,34 @@ namespace webappTemplate.Migrations
                     b.ToTable("AdminUsers", (string)null);
                 });
 
+            modelBuilder.Entity("webappTemplate.Data.Models.CustomFont", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ByteLength")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("FontData")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CustomFonts");
+                });
+
             modelBuilder.Entity("webappTemplate.Data.Models.EmailSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -65,14 +93,14 @@ namespace webappTemplate.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecipientEmail")
-                        .IsRequired()
-                        .HasMaxLength(254)
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("PublicPhoneNumber")
                         .IsRequired()
                         .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RecipientEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SenderEmail")
@@ -93,17 +121,135 @@ namespace webappTemplate.Migrations
                     b.ToTable("EmailSettings", (string)null);
                 });
 
+            modelBuilder.Entity("webappTemplate.Data.Models.HeaderSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Alignment")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ButtonsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("InsetEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("InsetPercent")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("HeaderSettings");
+                });
+
             modelBuilder.Entity("webappTemplate.Data.Models.HomeFeatureSettings", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CalendarDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CalendarEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CalendarHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("CalendarPreviewEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("ContactEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContactHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GalleryEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GalleryHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("GalleryPreviewEnabled")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("HeroBottomFontFamily")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Georgia");
+
+                    b.Property<int>("HeroBottomFontSize")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(88);
+
+                    b.Property<string>("HeroBottomText")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("HeroButtonsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroProductAlt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroStyle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroTitle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HeroTopFontFamily")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Georgia");
+
+                    b.Property<int>("HeroTopFontSize")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(88);
+
+                    b.Property<string>("HeroTopText")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<double>("Latitude")
                         .HasColumnType("REAL");
@@ -118,17 +264,48 @@ namespace webappTemplate.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("LocationsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("REAL");
+
                     b.Property<bool>("MapEnabled")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("ServicesEnabled")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("MapEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("MapZoom")
                         .HasColumnType("INTEGER");
 
-                    b.Property<double>("Longitude")
-                        .HasColumnType("REAL");
+                    b.Property<string>("ServicesDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ServicesEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ServicesEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ServicesHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SocialEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SocialEyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SocialHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("UpdatedUtc")
                         .HasColumnType("TEXT");
@@ -144,58 +321,6 @@ namespace webappTemplate.Migrations
                     b.Property<string>("YouTubeUrl")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ServicesEyebrow")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ServicesHeading")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ServicesDescription")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("GalleryEyebrow")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("GalleryHeading")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CalendarEyebrow")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CalendarHeading")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CalendarDescription")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("SocialEyebrow")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("SocialHeading")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ContactHeading")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("MapEyebrow")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LocationsJson")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -271,8 +396,99 @@ namespace webappTemplate.Migrations
 
                             t.HasCheckConstraint("CK_MediaItems_ImageData", "\"ByteLength\" > 0 AND length(\"ImageData\") = \"ByteLength\"");
 
-                            t.HasCheckConstraint("CK_MediaItems_Usage", "\"Usage\" >= 0 AND \"Usage\" <= 9");
+                            t.HasCheckConstraint("CK_MediaItems_Usage", "\"Usage\" >= 0 AND \"Usage\" <= 10");
                         });
+                });
+
+            modelBuilder.Entity("webappTemplate.Data.Models.MenuEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("MediaItemId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("MediaItemId");
+
+                    b.ToTable("MenuEntries");
+                });
+
+            modelBuilder.Entity("webappTemplate.Data.Models.MenuSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Eyebrow")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("FeaturedEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FeaturedHeading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FeaturedLimit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Heading")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MenuSettings");
                 });
 
             modelBuilder.Entity("webappTemplate.Data.Models.ScheduleEvent", b =>
@@ -451,6 +667,14 @@ namespace webappTemplate.Migrations
                     b.Property<Guid?>("BackgroundMediaItemId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ButtonColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ButtonTextColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("H1Color")
                         .IsRequired()
                         .HasMaxLength(7)
@@ -490,20 +714,14 @@ namespace webappTemplate.Migrations
                     b.Property<int>("H3FontSize")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("UpdatedUtc")
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("UseBackgroundImage")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("UseAmbientBackground")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ButtonColor")
+                    b.Property<string>("LogoTintColor")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("ButtonTextColor")
+                    b.Property<bool>("LogoTintEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PColor")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -514,9 +732,14 @@ namespace webappTemplate.Migrations
                     b.Property<int>("PFontSize")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("PColor")
-                        .IsRequired()
+                    b.Property<DateTimeOffset>("UpdatedUtc")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("UseAmbientBackground")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("UseBackgroundImage")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -573,16 +796,6 @@ namespace webappTemplate.Migrations
                     b.ToTable("SiteContent", (string)null);
                 });
 
-            modelBuilder.Entity("webappTemplate.Data.Models.ServiceOffering", b =>
-                {
-                    b.HasOne("webappTemplate.Data.Models.MediaItem", "MediaItem")
-                        .WithMany()
-                        .HasForeignKey("MediaItemId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("MediaItem");
-                });
-
             modelBuilder.Entity("webappTemplate.Data.Models.SocialLink", b =>
                 {
                     b.Property<Guid>("Id")
@@ -619,6 +832,26 @@ namespace webappTemplate.Migrations
                     b.HasIndex("DisplayOrder");
 
                     b.ToTable("SocialLinks", (string)null);
+                });
+
+            modelBuilder.Entity("webappTemplate.Data.Models.MenuEntry", b =>
+                {
+                    b.HasOne("webappTemplate.Data.Models.MediaItem", "MediaItem")
+                        .WithMany()
+                        .HasForeignKey("MediaItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("MediaItem");
+                });
+
+            modelBuilder.Entity("webappTemplate.Data.Models.ServiceOffering", b =>
+                {
+                    b.HasOne("webappTemplate.Data.Models.MediaItem", "MediaItem")
+                        .WithMany()
+                        .HasForeignKey("MediaItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("MediaItem");
                 });
 
             modelBuilder.Entity("webappTemplate.Data.Models.SiteContent", b =>

@@ -11,7 +11,8 @@
         SiteLogo = 6,
         HeroMedia = 7,
         Gallery = 8,
-        PageBackground = 9
+        PageBackground = 9,
+        HeroProduct = 10
     }
 
     public sealed class MediaItem

@@ -5,6 +5,7 @@
       <p>Edit the About text displayed on the home page.</p>
     </div>
 
+    <div class="content-heading-actions">
     <button
       type="button"
       class="secondary-button"
@@ -12,6 +13,10 @@
       (click)="loadContent()">
       {{ isLoading() ? 'Loading…' : 'Reload' }}
     </button>
+    @if (selectedContent()) {
+      <label class="show-on-home"><input type="checkbox" [formControl]="contentForm.controls.isVisible" /><span>Show on home page</span></label>
+    }
+    </div>
   </header>
 
   @if (loadError()) {
@@ -84,7 +89,7 @@
             </label>
             <button type="button" class="secondary-button preview-toggle" [attr.aria-expanded]="showPreview()" (click)="showPreview.set(!showPreview())">{{ showPreview() ? 'Hide preview' : 'Show preview' }}</button>
           </div>
-          <div class="writing-layout" [class.with-preview]="showPreview()">
+          <div class="writing-layout">
           <label class="field content-field">
             <span>Content</span>
 
@@ -104,27 +109,14 @@
               </small>
             }
           </label>
+          <ng-content select="[about-photo-controls]"></ng-content>
           @if (showPreview()) {
             <section class="content-preview" aria-label="About content preview">
-              <span class="preview-label">Live preview</span>
-              @if (contentForm.controls.title.value) { <h2>{{ contentForm.controls.title.value }}</h2> }
-              <app-content-viewer [content]="contentForm.controls.content.value" [format]="contentForm.controls.format.value"></app-content-viewer>
+              <app-site-preview section="about" [aboutImage]="aboutImageUrl()"
+                [aboutContent]="{ contentKey: selected.contentKey, title: contentForm.controls.title.value, content: contentForm.controls.content.value, format: contentForm.controls.format.value }"></app-site-preview>
             </section>
           }
           </div>
-
-          <label class="visibility-control">
-            <input
-              type="checkbox"
-              formControlName="isVisible" />
-
-            <span>
-              <strong>Visible on the website</strong>
-              <small>
-                Hidden content remains saved but is excluded from the public API.
-              </small>
-            </span>
-          </label>
 
           @if (saveError()) {
             <p class="save-message error-message" role="alert">

@@ -1,9 +1,26 @@
-<header class="app-header" [class.hidden]="!isVisible">
+<header class="app-header" [class.hidden]="!preview() && !isVisible" [class.preview]="preview()"
+  [class.navigation-centered]="displayedSettings().alignment === 'center'"
+  [class.inset-enabled]="displayedSettings().insetEnabled"
+  [class.inset-compact]="displayedSettings().insetEnabled && displayedSettings().insetPercent >= 70"
+  [style.--header-inset-factor]="displayedSettings().insetEnabled ? displayedSettings().insetPercent / 100 : 0">
   <div class="left">
     <a routerLink="/" class="icon-button" title="Home">
-      <img [src]="logoUrl()" alt="Site home" />
+      <img class="site-logo-image" [src]="displayedLogo()" alt="Site home" />
     </a>
   </div>
+
+  @if (displayedSettings().enabled && navigationButtons().length) {
+    <nav class="header-navigation" aria-label="Main navigation">
+      @for (button of navigationButtons(); track $index) {
+        @if (isExternalLink(button.destination)) {
+          <a class="navigation-link" [href]="button.destination">{{ button.label }}</a>
+        } @else {
+        <a class="navigation-link" [routerLink]="buttonLink(button.destination)"
+          (click)="navigateToSection($event, button.destination)">{{ button.label }}</a>
+        }
+      }
+    </nav>
+  }
 
   <div class="right">
 

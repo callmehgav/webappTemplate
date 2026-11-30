@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  input,
   OnInit,
   signal,
   ViewChild
@@ -17,7 +18,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AdminApiService } from '../../../../services/admin-api.service';
-import { ContentViewerComponent } from '../../../ui/content-viewer/content-viewer.component';
+import { SitePreviewComponent } from '../site-preview/site-preview.component';
 
 enum SiteContentFormat {
   PlainText = 0,
@@ -44,13 +45,14 @@ interface UpdateContentResponse extends SiteContentItem {
   imports: [
     ReactiveFormsModule,
     DatePipe,
-    ContentViewerComponent
+    SitePreviewComponent
   ],
   templateUrl: './content-settings.component.html',
   styleUrls: ['./content-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ContentSettingsComponent implements OnInit {
+  readonly aboutImageUrl = input<string | null>(null);
   @ViewChild('contentInput') private contentInput?: ElementRef<HTMLTextAreaElement>;
   readonly showPreview = signal(true);
   private readonly confirmation = inject(ConfirmationService);

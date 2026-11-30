@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webappTemplate.Data;
 using webappTemplate.Data.Models;
+using webappTemplate.Services;
 
 namespace webappTemplate.Controllers
 {
@@ -28,6 +29,21 @@ namespace webappTemplate.Controllers
         }
 
         [Authorize]
+        [HttpPut("admin/logo-tint")]
+        public async Task<IActionResult> UpdateLogoTint([FromBody] LogoTintRequest request, CancellationToken cancellationToken)
+        {
+            var color = request.Color?.Trim() ?? string.Empty;
+            if (!HexColorPattern().IsMatch(color))
+                return BadRequest(new { message = "Choose a valid six-digit logo color." });
+            var settings = await GetOrCreateSettingsAsync(cancellationToken);
+            settings.LogoTintEnabled = request.Enabled;
+            settings.LogoTintColor = color.ToLowerInvariant();
+            settings.UpdatedUtc = DateTimeOffset.UtcNow;
+            await _database.SaveChangesAsync(cancellationToken);
+            return Ok(await CreateResponseAsync(settings, cancellationToken));
+        }
+
+        [Authorize]
         [HttpPut("admin/settings")]
         public async Task<IActionResult> UpdateSettings(
             [FromBody] BrandingSettingsRequest request,
@@ -43,15 +59,14 @@ namespace webappTemplate.Controllers
             if (headingColors.Any(value => !HexColorPattern().IsMatch(value?.Trim() ?? string.Empty)))
                 return BadRequest(new { message = "Choose valid six-digit heading colors." });
 
-            var allowedFonts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                "Georgia", "Times New Roman", "Trebuchet MS", "Arial", "Verdana", "system-ui", "Tahoma", "Segoe UI", "Calibri", "Cambria", "Garamond", "Palatino Linotype", "Book Antiqua", "Courier New", "Lucida Console", "Impact", "Century Gothic"
-            };
+            var allowedFonts = new HashSet<string>(FontCatalog.BuiltIn, StringComparer.OrdinalIgnoreCase);
+            var customFontIds = await _database.CustomFonts.AsNoTracking().Select(font => font.Id).ToListAsync(cancellationToken);
+            allowedFonts.UnionWith(customFontIds.Select(FontFamily));
             if (!allowedFonts.Contains(request.H1FontFamily ?? string.Empty) ||
                 !allowedFonts.Contains(request.H2FontFamily ?? string.Empty) ||
                 !allowedFonts.Contains(request.H3FontFamily ?? string.Empty) ||
                 !allowedFonts.Contains(request.PFontFamily ?? string.Empty))
-                return BadRequest(new { message = "Choose a supported heading font." });
+                return BadRequest(new { message = "Choose a built-in font or an uploaded custom font." });
 
             var settings = await GetOrCreateSettingsAsync(cancellationToken);
             if (request.UseBackgroundImage &&
@@ -190,7 +205,10 @@ namespace webappTemplate.Controllers
 
             return new
             {
+                CustomFonts = await GetCustomFontsAsync(cancellationToken),
                 settings.BackgroundColor,
+                settings.LogoTintEnabled,
+                settings.LogoTintColor,
                 settings.H1FontFamily,
                 settings.H1FontSize,
                 settings.H1Color,
@@ -225,6 +243,8 @@ namespace webappTemplate.Controllers
         [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
         private static partial Regex HexColorPattern();
     }
+
+    public sealed record LogoTintRequest(bool Enabled, string? Color);
 
     public sealed record BrandingSettingsRequest(
         string? BackgroundColor,

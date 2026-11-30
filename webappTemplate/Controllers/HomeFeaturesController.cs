@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webappTemplate.Data;
 using webappTemplate.Data.Models;
+using webappTemplate.Services;
 
 namespace webappTemplate.Controllers
 {
@@ -31,6 +32,26 @@ namespace webappTemplate.Controllers
             [FromBody] HomeFeatureSettingsRequest request,
             CancellationToken cancellationToken)
         {
+            if (request.HeroStyle is not null && request.HeroStyle is not ("logo-only" or "content" or "product"))
+                return BadRequest(new { message = "Choose a valid hero style." });
+            if (request.HeroStyle is "content" or "product" &&
+                (request.HeroTopText is not null || request.HeroBottomText is not null
+                    ? string.IsNullOrWhiteSpace(request.HeroTopText) && string.IsNullOrWhiteSpace(request.HeroBottomText)
+                    : string.IsNullOrWhiteSpace(request.HeroTitle)))
+                return BadRequest(new { message = "Enter top or bottom hero text for the selected style." });
+            if (request.HeroTopText?.Length > 250 || request.HeroBottomText?.Length > 250 ||
+                request.HeroTopFontSize is < 12 or > 200 || request.HeroBottomFontSize is < 12 or > 200)
+                return BadRequest(new { message = "Use hero text up to 250 characters and font sizes between 12 and 200 pixels." });
+            var allowedFonts = new HashSet<string>(FontCatalog.BuiltIn, StringComparer.OrdinalIgnoreCase);
+            var customFontIds = await _database.CustomFonts.AsNoTracking().Select(font => font.Id).ToListAsync(cancellationToken);
+            allowedFonts.UnionWith(customFontIds.Select(id => $"custom-{id:N}"));
+            if ((request.HeroTopFontFamily is not null && !allowedFonts.Contains(request.HeroTopFontFamily)) ||
+                (request.HeroBottomFontFamily is not null && !allowedFonts.Contains(request.HeroBottomFontFamily)))
+                return BadRequest(new { message = "Choose a built-in or imported font for each hero text block." });
+            if (request.HeroButtons is { Count: > 4 } || request.HeroButtons?.Any(button =>
+                button is null || string.IsNullOrWhiteSpace(button.Label) || button.Label.Length > 80 ||
+                !ButtonDestination.IsValid(button.Destination)) == true)
+                return BadRequest(new { message = "Use up to four hero buttons, each with a label (up to 80 characters) and a local route, #section, or http(s) URL." });
             if (request.MapEnabled && request.Locations is { Count: 0 })
                 return BadRequest(new { message = "Add a location before enabling the map." });
             var youtubeUrl = request.YouTubeUrl?.Trim() ?? string.Empty;
@@ -48,7 +69,23 @@ namespace webappTemplate.Controllers
             if (request.Locations is { Count: > 20 } || request.Locations?.Any(l => !double.IsFinite(l.Latitude) || !double.IsFinite(l.Longitude) || l.Latitude is < -90 or > 90 || l.Longitude is < -180 or > 180) == true)
                 return BadRequest(new { message = "Use up to 20 locations with valid coordinates." });
             var settings = await GetOrCreateSettingsAsync(cancellationToken);
+            settings.HeroStyle = request.HeroStyle ?? settings.HeroStyle;
+            settings.HeroTopText = request.HeroTopText?.Trim() ?? settings.HeroTopText;
+            settings.HeroBottomText = request.HeroBottomText?.Trim() ?? settings.HeroBottomText;
+            settings.HeroTopFontFamily = request.HeroTopFontFamily ?? settings.HeroTopFontFamily;
+            settings.HeroBottomFontFamily = request.HeroBottomFontFamily ?? settings.HeroBottomFontFamily;
+            settings.HeroTopFontSize = request.HeroTopFontSize ?? settings.HeroTopFontSize;
+            settings.HeroBottomFontSize = request.HeroBottomFontSize ?? settings.HeroBottomFontSize;
+            settings.HeroProductAlt = Limit(request.HeroProductAlt?.Trim() ?? settings.HeroProductAlt, 250);
+            settings.HeroEyebrow = Limit(request.HeroEyebrow?.Trim() ?? settings.HeroEyebrow, 150);
+            settings.HeroTitle = Limit(request.HeroTitle?.Trim() ?? settings.HeroTitle, 250);
+            settings.HeroDescription = Limit(request.HeroDescription?.Trim() ?? settings.HeroDescription, 1000);
+            if (request.HeroButtons is not null)
+                settings.HeroButtonsJson = JsonSerializer.Serialize(request.HeroButtons.Select(button =>
+                    new HeroButton(button.Label!.Trim(), button.Destination!.Trim())));
             settings.ContactHeading = Limit(request.ContactHeading?.Trim() ?? settings.ContactHeading, 1000);
+            settings.ContactEnabled = request.ContactEnabled ?? settings.ContactEnabled;
+            settings.SocialEnabled = request.SocialEnabled ?? settings.SocialEnabled;
             settings.MapEyebrow = Limit(request.MapEyebrow?.Trim() ?? settings.MapEyebrow, 1000);
             settings.ServicesEyebrow = Limit(request.ServicesEyebrow?.Trim() ?? "What we offer", 1000);
             settings.ServicesHeading = Limit(request.ServicesHeading?.Trim() ?? "Made for memorable gatherings", 1000);
@@ -58,8 +95,8 @@ namespace webappTemplate.Controllers
             settings.CalendarEyebrow = Limit(request.CalendarEyebrow?.Trim() ?? "Plan ahead", 1000);
             settings.CalendarHeading = Limit(request.CalendarHeading?.Trim() ?? "Find a date that feels right", 1000);
             settings.CalendarDescription = Limit(request.CalendarDescription?.Trim() ?? "Browse current availability, then send the details you have in mind. We’ll help with the rest.", 1000);
-            settings.SocialEyebrow = Limit(request.SocialEyebrow?.Trim() ?? "Stay connected", 1000);
-            settings.SocialHeading = Limit(request.SocialHeading?.Trim() ?? "Follow along", 1000);
+            settings.SocialEyebrow = Limit(request.SocialEyebrow?.Trim() ?? settings.SocialEyebrow, 1000);
+            settings.SocialHeading = Limit(request.SocialHeading?.Trim() ?? settings.SocialHeading, 1000);
             if (request.Locations is not null)
                 settings.LocationsJson = JsonSerializer.Serialize(request.Locations.Select(l => new HomeMapLocation(Limit(l.Name?.Trim() ?? "", 150), Limit(l.Address?.Trim() ?? "", 500), l.Latitude, l.Longitude)));
             settings.YouTubeEnabled = request.YouTubeEnabled;
@@ -93,6 +130,18 @@ namespace webappTemplate.Controllers
 
         private static object ToResponse(HomeFeatureSettings settings) => new
         {
+            settings.HeroStyle,
+            settings.HeroProductAlt,
+            settings.HeroEyebrow,
+            settings.HeroTitle,
+            settings.HeroTopText,
+            settings.HeroBottomText,
+            settings.HeroTopFontFamily,
+            settings.HeroBottomFontFamily,
+            settings.HeroTopFontSize,
+            settings.HeroBottomFontSize,
+            settings.HeroDescription,
+            HeroButtons = JsonSerializer.Deserialize<List<HeroButton>>(settings.HeroButtonsJson),
             settings.YouTubeEnabled,
             settings.YouTubeUrl,
             settings.YouTubeHeading,
@@ -106,6 +155,8 @@ namespace webappTemplate.Controllers
             settings.Longitude,
             settings.MapZoom,
             settings.ContactHeading,
+            settings.ContactEnabled,
+            settings.SocialEnabled,
             settings.MapEyebrow,
             settings.ServicesEyebrow,
             settings.ServicesHeading,
@@ -166,7 +217,23 @@ namespace webappTemplate.Controllers
         string? CalendarDescription = null,
         string? SocialEyebrow = null,
         string? SocialHeading = null,
-        List<HomeMapLocation>? Locations = null);
+        List<HomeMapLocation>? Locations = null,
+        string? HeroStyle = null,
+        string? HeroEyebrow = null,
+        string? HeroTitle = null,
+        string? HeroDescription = null,
+        List<HeroButton>? HeroButtons = null,
+        string? HeroProductAlt = null,
+        string? HeroTopText = null,
+        string? HeroBottomText = null,
+        string? HeroTopFontFamily = null,
+        string? HeroBottomFontFamily = null,
+        int? HeroTopFontSize = null,
+        int? HeroBottomFontSize = null,
+        bool? ContactEnabled = null,
+        bool? SocialEnabled = null);
+
+    public sealed record HeroButton(string? Label, string? Destination);
 
     public sealed record HomeMapLocation(string? Name, string? Address, double Latitude, double Longitude);
 }

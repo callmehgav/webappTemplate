@@ -1,3 +1,4 @@
+import { HeroSettingsComponent } from '../hero-settings/hero-settings.component';
 import { inject } from '@angular/core';
 import { ConfirmationService } from '../../../../services/confirmation.service';
 import {
@@ -8,13 +9,20 @@ import {
   signal
 } from '@angular/core';
 import { HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 
 import { AdminApiService } from '../../../../services/admin-api.service';
 import {
   PublicApiService,
-  SiteBrandingSettings
+  HomeFeatureSettings,
+  SiteBrandingSettings,
+  PublicMediaItem,
+  MediaUsage
 } from '../../../../services/public-api.service';
 import { SiteBrandingService } from '../../../../services/site-branding.service';
+import { CustomFont } from '../../../../services/public-api.service';
+import { firstValueFrom, take } from 'rxjs';
+import { BUILT_IN_FONTS } from '../../../../services/font-options';
 
 interface AdminMediaItem {
   id: string;
@@ -26,17 +34,21 @@ interface AdminMediaItem {
 
 @Component({
   selector: 'app-branding-settings',
-  imports: [],
+  imports: [HeroSettingsComponent, FormsModule],
   templateUrl: './branding-settings.component.html',
   styleUrls: ['./branding-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BrandingSettingsComponent implements OnInit, OnDestroy {
+  readonly selectedHeroStyle = signal<HomeFeatureSettings['heroStyle']>('logo-only');
   private savedTypography?: SiteBrandingSettings;
   private readonly confirmation = inject(ConfirmationService);
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
   readonly currentLogo = signal<AdminMediaItem | null>(null);
+  readonly logoTintEnabled = signal(false);
+  readonly logoTintColor = signal('#382015');
+  readonly isLogoTintSaving = signal(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly errorMessage = signal('');
@@ -73,7 +85,75 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
   readonly h3FontSize = signal(30);
   readonly h3Color = signal('#514252');
   readonly typographySample = signal('Test Text');
-  readonly fontOptions = ["Georgia","Times New Roman","Trebuchet MS","Arial","Verdana","system-ui","Tahoma","Segoe UI","Calibri","Cambria","Garamond","Palatino Linotype","Book Antiqua","Courier New","Lucida Console","Impact","Century Gothic"];
+  readonly fontOptions = BUILT_IN_FONTS;
+  readonly customFonts = signal<CustomFont[]>([]);
+  readonly customFontFile = signal<File | null>(null);
+  readonly customFontName = signal('');
+  readonly fontSaving = signal(false);
+  readonly fontError = signal('');
+  readonly fontSuccess = signal('');
+
+  chooseCustomFont(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    this.customFontFile.set(file);
+    this.customFontName.set(file?.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80) ?? '');
+    this.fontError.set('');
+    this.fontSuccess.set('');
+  }
+
+  async uploadCustomFont(fileInput?: HTMLInputElement): Promise<void> {
+    const file = this.customFontFile();
+    if (this.fontSaving()) return;
+    this.fontError.set('');
+    this.fontSuccess.set('');
+    if (!file || !/\.(woff2?|ttf|otf)$/i.test(file.name) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      this.fontError.set('Choose a WOFF2, WOFF, TTF, or OTF font up to 5 MB.');
+      return;
+    }
+    if (!this.customFontName().trim()) { this.fontError.set('Enter a name for this font.'); return; }
+    this.fontSaving.set(true);
+    try {
+      // Decode before uploading so invalid or corrupt files cannot become selectable fonts.
+      try { await new FontFace('upload-validation', await file.arrayBuffer()).load(); }
+      catch { throw new Error('This font could not be read. Choose a valid font file.'); }
+      const body = new FormData();
+      body.append('File', file);
+      body.append('Name', this.customFontName().trim());
+      const settings = await firstValueFrom(this.adminApi.post<SiteBrandingSettings>('/branding/admin/fonts', body));
+      this.acceptCustomFonts(settings);
+      this.publicApi.updateBrandingSettingsCache(settings);
+      this.customFontFile.set(null);
+      if (fileInput) fileInput.value = '';
+      this.customFontName.set('');
+      this.fontSuccess.set('Font imported. Choose it in the hero or typography controls above, then save those settings.');
+    } catch (error: any) {
+      this.fontError.set(error?.error?.message || error?.message || 'The font could not be imported.');
+    } finally { this.fontSaving.set(false); }
+  }
+
+  fontIsSelected(family: string): boolean {
+    return [this.h1FontFamily(), this.h2FontFamily(), this.h3FontFamily(), this.pFontFamily()].includes(family);
+  }
+
+  async removeCustomFont(font: CustomFont): Promise<void> {
+    if (this.fontSaving() || this.fontIsSelected(font.family) || !await this.confirmation.confirm(`Remove the uploaded font “${font.name}”?`)) return;
+    this.fontSaving.set(true);
+    this.fontError.set('');
+    this.fontSuccess.set('');
+    try {
+      const settings = await firstValueFrom(this.adminApi.delete<SiteBrandingSettings>(`/branding/admin/fonts/${font.id}`));
+      this.acceptCustomFonts(settings);
+      this.publicApi.updateBrandingSettingsCache(settings);
+      this.fontSuccess.set('Custom font removed.');
+    } catch (error: any) { this.fontError.set(error?.error?.message || 'The font could not be removed.'); }
+    finally { this.fontSaving.set(false); }
+  }
+
+  private acceptCustomFonts(settings: SiteBrandingSettings): void {
+    const fonts = (settings.customFonts ?? []).map(font => ({ ...font, contentUrl: this.adminApi.resolveContentUrl(font.contentUrl) }));
+    this.customFonts.set(fonts);
+    this.siteBranding.registerFonts(fonts);
+  }
 
   constructor(
     private readonly adminApi: AdminApiService,
@@ -131,6 +211,31 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
       '';
 
     return contentType.startsWith('video/');
+  }
+
+  heroPreviewMedia(): PublicMediaItem | null {
+    const url = this.displayedHeroMediaUrl;
+    return url ? { id: this.currentHeroMedia()?.id ?? 'unsaved-hero', usage: MediaUsage.HeroMedia,
+      contentUrl: url, contentType: this.displayedHeroMediaIsVideo ? 'video/mp4' : 'image/png',
+      displayOrder: 0, altText: 'Hero background', focalPointX: 50, focalPointY: 50 } : null;
+  }
+
+  heroPreviewStyles(): Record<string, string> {
+    const font = (value: string) => this.siteBranding.fontStack(value);
+    const image = this.useBackgroundImage() ? this.displayedBackgroundImageUrl : null;
+    const ambient = !image && this.useAmbientBackground();
+    return {
+      ...this.siteBranding.backgroundStyles(this.backgroundColor(), image, ambient),
+      '--h1-font-family': font(this.h1FontFamily()), '--h1-color': this.h1Color(),
+      '--h1-font-size': this.h1FontSize() + 'px',
+      '--h2-font-family': font(this.h2FontFamily()), '--h2-color': this.h2Color(),
+      '--h3-font-family': font(this.h3FontFamily()), '--h3-color': this.h3Color(),
+      '--p-font-family': font(this.pFontFamily()), '--p-font-size': this.pFontSize() + 'px', '--p-color': this.pColor(),
+      '--button-color': this.buttonColor(), '--button-text-color': this.buttonTextColor(),
+      '--button-color-rgb': [1, 3, 5].map(index => parseInt(this.buttonColor().slice(index, index + 2), 16)).join(', '),
+      '--accent': this.buttonColor(), '--accent-strong': this.buttonColor(),
+      '--logo-filter': this.logoTintEnabled() ? 'url("#logo-preview-tint")' : 'none'
+    };
   }
 
   get displayedBackgroundImageUrl(): string | null {
@@ -199,6 +304,36 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  useEspressoLogoTint(): void {
+    this.logoTintEnabled.set(true);
+    this.logoTintColor.set('#382015');
+  }
+
+  saveLogoTint(): void {
+    if (this.isLogoTintSaving()) return;
+    this.isLogoTintSaving.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.adminApi.put<SiteBrandingSettings>('/branding/admin/logo-tint', {
+      enabled: this.logoTintEnabled(), color: this.logoTintColor()
+    }).subscribe({
+      next: saved => {
+        this.logoTintEnabled.set(saved.logoTintEnabled);
+        this.logoTintColor.set(saved.logoTintColor);
+        if (this.savedTypography) this.savedTypography = { ...this.savedTypography,
+          logoTintEnabled: saved.logoTintEnabled, logoTintColor: saved.logoTintColor };
+        this.publicApi.updateBrandingSettingsCache(saved);
+        this.siteBranding.applyTypography(saved);
+        this.isLogoTintSaving.set(false);
+        this.successMessage.set('Logo color saved. The original upload is preserved.');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isLogoTintSaving.set(false);
+        this.errorMessage.set(this.getErrorMessage(error, 'The logo color could not be saved.'));
+      }
+    });
+  }
+
   onHeroFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
@@ -214,6 +349,7 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
   }
 
   saveHeroMedia(): void {
+    if (this.selectedHeroStyle() === 'product') return;
     const file = this.selectedHeroFile();
 
     if (!file) {
@@ -255,6 +391,7 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
   }
 
   async removeHeroMedia(): Promise<void> {
+    if (this.selectedHeroStyle() === 'product') return;
     if (!this.currentHeroMedia() ||
         !await this.confirmation.confirm('Remove the current hero image or video?')) {
       return;
@@ -272,7 +409,7 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
           this.clearHeroPreviewUrl();
           this.publicApi.clearHeroMediaCache();
           this.isHeroSaving.set(false);
-          this.heroSuccessMessage.set('Hero media removed. The default hero background is now active.');
+          this.heroSuccessMessage.set('Hero media removed. The website background is now active.');
         },
         error: (error: HttpErrorResponse) => {
           this.isHeroSaving.set(false);
@@ -415,12 +552,13 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
 
   private loadBackgroundSettings(): void {
     this.isBackgroundLoading.set(true);
-    this.publicApi.getBrandingSettings().subscribe({
+    this.publicApi.getBrandingSettings().pipe(take(1)).subscribe({
       next: settings => {
         this.backgroundColor.set(settings.backgroundColor);
         this.useBackgroundImage.set(settings.useBackgroundImage);
         this.useAmbientBackground.set(settings.useAmbientBackground);
         this.currentBackgroundImage.set(settings.backgroundImage as AdminMediaItem | null);
+        this.acceptCustomFonts(settings);
         this.applyTypographySignals(settings);
         this.isBackgroundLoading.set(false);
       },
@@ -456,6 +594,7 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
   private applyBackgroundSettings(settings: SiteBrandingSettings): void {
     const normalized: SiteBrandingSettings = {
       ...settings,
+      customFonts: (settings.customFonts ?? []).map(font => ({ ...font, contentUrl: this.adminApi.resolveContentUrl(font.contentUrl) })),
       backgroundImage: settings.backgroundImage
         ? {
             ...settings.backgroundImage,
@@ -465,9 +604,12 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
     };
 
     this.backgroundColor.set(normalized.backgroundColor);
+    this.logoTintEnabled.set(normalized.logoTintEnabled ?? false);
+    this.logoTintColor.set(normalized.logoTintColor ?? '#382015');
     this.useBackgroundImage.set(normalized.useBackgroundImage);
     this.useAmbientBackground.set(normalized.useAmbientBackground);
     this.currentBackgroundImage.set(normalized.backgroundImage as AdminMediaItem | null);
+    this.acceptCustomFonts(normalized);
     this.selectedBackgroundFile.set(null);
     this.clearBackgroundPreviewUrl();
     this.publicApi.updateBrandingSettingsCache(normalized);

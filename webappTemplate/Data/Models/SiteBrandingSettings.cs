@@ -3,6 +3,8 @@ namespace webappTemplate.Data.Models
     public sealed class SiteBrandingSettings
     {
         public int Id { get; set; }
+        public bool LogoTintEnabled { get; set; }
+        public string LogoTintColor { get; set; } = "#382015";
 
         public string BackgroundColor { get; set; } = "#e9eef5";
 

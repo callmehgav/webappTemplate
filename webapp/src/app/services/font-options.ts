@@ -1,0 +1,1 @@
+export const BUILT_IN_FONTS = ['Georgia', 'Times New Roman', 'Trebuchet MS', 'Arial', 'Verdana', 'system-ui', 'Tahoma', 'Segoe UI', 'Calibri', 'Cambria', 'Garamond', 'Palatino Linotype', 'Book Antiqua', 'Courier New', 'Lucida Console', 'Impact', 'Century Gothic', 'Caveat'];

@@ -1,3 +1,11 @@
+<svg class="logo-filter-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="logo-preview-tint" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feFlood [attr.flood-color]="logoTintColor()" result="color" />
+      <feComposite in="color" in2="SourceAlpha" operator="in" />
+    </filter>
+  </defs>
+</svg>
 <section class="branding-settings">
   <header class="settings-header">
     <div>
@@ -16,7 +24,7 @@
     <div class="logo-editor">
       <div class="logo-preview" aria-label="Site logo preview">
         @if (displayedLogoUrl; as logoUrl) {
-          <img [src]="logoUrl" alt="Site logo preview" />
+          <img [src]="logoUrl" alt="Site logo preview" [style.filter]="logoTintEnabled() ? 'url(#logo-preview-tint)' : 'none'" />
         } @else {
           <p>No custom site logo has been uploaded.</p>
         }
@@ -46,6 +54,18 @@
       </div>
     </div>
 
+    <fieldset class="logo-color-controls" [disabled]="isBackgroundLoading() || isLogoTintSaving()">
+      <legend>Logo color conversion</legend>
+      <p>Turn a transparent logo into a single color in the hero, header, and map. The original upload stays intact.</p>
+      <label class="logo-color-toggle"><input type="checkbox" [checked]="logoTintEnabled()" (change)="logoTintEnabled.set($any($event.target).checked)" />Use a custom logo color</label>
+      <label class="logo-color-picker">Tint color<input type="color" [value]="logoTintColor()" (input)="logoTintColor.set($any($event.target).value)" [disabled]="!logoTintEnabled()" /><span>{{ logoTintColor() }}</span></label>
+      <p>Transparent PNG or WebP works best. Turn off custom color to restore the original colors.</p>
+      <div class="logo-color-actions">
+        <button type="button" class="secondary-button" (click)="useEspressoLogoTint()">Espresso</button>
+        <button type="button" class="primary-button" (click)="saveLogoTint()">{{ isLogoTintSaving() ? 'Saving…' : 'Save logo color' }}</button>
+      </div>
+    </fieldset>
+
     @if (errorMessage()) {
       <p class="message error-message" role="alert">
         {{ errorMessage() }}
@@ -70,12 +90,14 @@
   }
 </section>
 
+<ng-template #heroMediaEditor>
+<fieldset class="hero-media-controls" aria-label="Hero media">
 <section class="branding-settings hero-settings">
   <header class="settings-header">
     <div>
       <h3>Hero media</h3>
       <p>
-        Upload one image or video for the full-screen hero background.
+        Optional background for Logo only and Content. When absent, these use the website background. Product showcase always uses the website background.
       </p>
     </div>
   </header>
@@ -85,25 +107,7 @@
       Loading the current hero media…
     </div>
   } @else {
-    <div class="logo-editor">
-      <div class="logo-preview media-preview" aria-label="Hero media preview">
-        @if (displayedHeroMediaUrl; as mediaUrl) {
-          @if (displayedHeroMediaIsVideo) {
-            <video
-              [src]="mediaUrl"
-              controls
-              muted
-              loop
-              playsinline>
-            </video>
-          } @else {
-            <img [src]="mediaUrl" alt="Hero media preview" />
-          }
-        } @else {
-          <p>No custom hero image or video has been uploaded.</p>
-        }
-      </div>
-
+    <div>
       <div class="logo-controls">
         <label class="file-field">
           <span>Hero image or video</span>
@@ -160,8 +164,10 @@
     </footer>
   }
 </section>
-
-
+</fieldset>
+</ng-template>
+<app-hero-settings (heroStyleChange)="selectedHeroStyle.set($event)" [previewLogo]="displayedLogoUrl"
+  [mediaEditor]="heroMediaEditor" [previewMedia]="heroPreviewMedia()" [previewStyles]="heroPreviewStyles()" [importedFonts]="customFonts()"></app-hero-settings>
 
 <section class="branding-settings background-settings">
   <header class="settings-header">
@@ -271,6 +277,8 @@
     </div>
   </header>
 
+
+
   <label class="sample-text-field">
     <span>Preview text</span>
     <input type="text" [value]="typographySample()" (input)="typographySample.set($any($event.target).value)" maxlength="80" />
@@ -280,8 +288,8 @@
     <section class="type-control">
       <span class="eyebrow">H1</span>
       <label>Font
-        <select [value]="h1FontFamily()" (change)="h1FontFamily.set($any($event.target).value)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
+        <select [ngModel]="h1FontFamily()" (ngModelChange)="h1FontFamily.set($event)">
+          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
         </select>
       </label>
       <label>Size <input type="number" min="36" max="140" [value]="h1FontSize()" (input)="h1FontSize.set(+$any($event.target).value)" /></label>
@@ -292,8 +300,8 @@
     <section class="type-control">
       <span class="eyebrow">H2</span>
       <label>Font
-        <select [value]="h2FontFamily()" (change)="h2FontFamily.set($any($event.target).value)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
+        <select [ngModel]="h2FontFamily()" (ngModelChange)="h2FontFamily.set($event)">
+          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
         </select>
       </label>
       <label>Size <input type="number" min="28" max="96" [value]="h2FontSize()" (input)="h2FontSize.set(+$any($event.target).value)" /></label>
@@ -304,8 +312,8 @@
     <section class="type-control">
       <span class="eyebrow">H3</span>
       <label>Font
-        <select [value]="h3FontFamily()" (change)="h3FontFamily.set($any($event.target).value)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
+        <select [ngModel]="h3FontFamily()" (ngModelChange)="h3FontFamily.set($event)">
+          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
         </select>
       </label>
       <label>Size <input type="number" min="20" max="64" [value]="h3FontSize()" (input)="h3FontSize.set(+$any($event.target).value)" /></label>
@@ -314,7 +322,7 @@
     </section>
     <section class="type-control paragraph-control">
  <span class="eyebrow">Paragraphs &amp; section labels</span>
- <label>Font <select [value]="pFontFamily()" (change)="pFontFamily.set($any($event.target).value)">@for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }</select></label>
+ <label>Font <select [ngModel]="pFontFamily()" (ngModelChange)="pFontFamily.set($event)">@for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }</select></label>
  <label>Size <input type="number" min="10" max="40" [value]="pFontSize()" (input)="pFontSize.set(+$any($event.target).value)" /></label>
  <label>Color <input type="color" [value]="pColor()" (input)="pColor.set($any($event.target).value)" /></label>
  <p class="typography-preview" [style.font-family]="pFontFamily()" [style.font-size.px]="pFontSize()" [style.color]="pColor()">{{ typographySample() }}</p>
@@ -335,3 +343,25 @@
     </button>
   </footer>
 </section>
+
+  <section class="custom-fonts" aria-label="Custom fonts">
+    <h4>Custom fonts</h4>
+    <p>Import a font, then choose it in the hero or typography settings above.</p>
+    <fieldset class="font-upload" [disabled]="fontSaving() || isBackgroundLoading() || isBackgroundSaving()">
+      <label class="file-field">Font file<input #fontFilePicker type="file" accept=".woff2,.woff,.ttf,.otf" (change)="chooseCustomFont($event)" /><small>WOFF2, WOFF, TTF, or OTF. Maximum 5 MB.</small></label>
+      <label>Font name<input type="text" [value]="customFontName()" (input)="customFontName.set($any($event.target).value)" maxlength="80" placeholder="Name shown in the font list" /></label>
+      <button type="button" class="primary-button" [disabled]="!customFontFile() || !customFontName().trim()" (click)="uploadCustomFont(fontFilePicker)">{{ fontSaving() ? 'Working…' : 'Import font' }}</button>
+    </fieldset>
+    @if (customFonts().length) {
+      <ul class="custom-font-list">
+        @for (font of customFonts(); track font.id) {
+          <li><div><strong>{{ font.name }}</strong><span class="custom-font-sample" [style.font-family]="font.family">{{ typographySample() }}</span></div>
+            <button type="button" class="danger-button" [disabled]="fontSaving() || isBackgroundSaving() || fontIsSelected(font.family)" (click)="removeCustomFont(font)">Remove</button>
+          </li>
+        }
+      </ul>
+      <small>To remove a font in use, choose a different font and save the hero or typography first.</small>
+    }
+    @if (fontError()) { <p class="message error-message" role="alert">{{ fontError() }}</p> }
+    @if (fontSuccess()) { <p class="message success-message" role="status">{{ fontSuccess() }}</p> }
+  </section>

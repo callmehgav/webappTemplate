@@ -1,10 +1,11 @@
-<section class="about-section" id="app-about-section">
+@if (preview() || isLoading() || loadError() || displayedContent()) {
+<section class="about-section" [attr.id]="preview() ? null : 'app-about-section'">
   <div class="about-bg"></div>
 
   <div class="about-container">
     <img
-      [src]="profileImageUrl()"
-      alt="About Tin Roof Events"
+      [src]="displayedImage()"
+      alt="About photo"
       class="about-image"
       loading="lazy" />
 
@@ -13,7 +14,7 @@
         <p>Loading…</p>
       } @else if (loadError()) {
         <p>About information is temporarily unavailable.</p>
-      } @else if (aboutContent(); as about) {
+      } @else if (displayedContent(); as about) {
         <h2>{{ about.title || 'About Me' }}</h2>
 
         <app-content-viewer [content]="about.content" [format]="about.format"></app-content-viewer>
@@ -24,3 +25,4 @@
     </div>
   </div>
 </section>
+}

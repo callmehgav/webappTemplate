@@ -1,0 +1,50 @@
+@if (settings(); as config) {
+  <fieldset [disabled]="busy()">
+    <section class="settings-card">
+      <h3>Menu display</h3>
+      <p>Manage the full menu and the featured items shown on your home page.</p>
+      <div class="columns">
+        <label class="check"><input type="checkbox" [(ngModel)]="config.enabled" />Enable menu and navigation link</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="config.featuredEnabled" />Show featured items on home page</label>
+        <label>Menu heading<input [(ngModel)]="config.heading" maxlength="150" /></label>
+        <label>Section label<input [(ngModel)]="config.eyebrow" maxlength="150" /></label>
+        <label>Featured heading<input [(ngModel)]="config.featuredHeading" maxlength="150" /></label>
+        <label>Number of featured items<input type="number" [(ngModel)]="config.featuredLimit" min="1" max="12" /></label>
+        <label>Currency code<input [(ngModel)]="config.currencyCode" maxlength="3" placeholder="USD" /></label>
+      </div>
+      <label>Description<textarea [(ngModel)]="config.description" maxlength="1000" rows="3"></textarea></label>
+      <button type="button" (click)="saveSettings()">Save menu settings</button>
+    </section>
+    <section class="settings-card">
+      <div class="heading"><h3>Menu items</h3><button type="button" (click)="edit()">Add item</button></div>
+      <p>Items with “Featured on home page” selected appear in the home preview, up to the configured limit. Categories are created from your item category names.</p>
+      @for (item of items(); track item.id) {
+        <div class="item-row">
+          @if (item.image) { <img [src]="item.image.contentUrl" [alt]="item.title" /> }
+          <div><strong>{{ item.title }}</strong><small>{{ item.category }} · {{ item.price }} {{ config.currencyCode }}{{ item.isFeatured ? ' · Featured' : '' }}{{ !item.isVisible ? ' · Hidden' : '' }}</small></div>
+          <button type="button" class="secondary" (click)="edit(item)">Edit</button>
+          <button type="button" class="secondary" (click)="remove(item)">Delete</button>
+        </div>
+      } @empty { <p>No items yet. Add your first menu item.</p> }
+    </section>
+    @if (editing(); as item) {
+      <section class="settings-card item-editor">
+        <h3>{{ item.id ? 'Edit item' : 'New item' }}</h3>
+        <div class="columns">
+          <label>Name<input [(ngModel)]="item.title" maxlength="150" /></label>
+          <label>Category<input [(ngModel)]="item.category" maxlength="80" placeholder="General" /></label>
+          <label>Price ({{ config.currencyCode }})<input type="number" [(ngModel)]="item.price" min="0" max="1000000" step="0.01" /></label>
+          <label>Display order<input type="number" [(ngModel)]="item.displayOrder" step="1" /></label>
+          <label class="check"><input type="checkbox" [(ngModel)]="item.isVisible" />Show on menu</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="item.isFeatured" />Featured on home page</label>
+        </div>
+        <label>Description<textarea [(ngModel)]="item.summary" maxlength="1000" rows="3"></textarea></label>
+        @if (item.image) { <img class="preview" [src]="item.image.contentUrl" [alt]="item.title" /><button type="button" class="secondary" (click)="removeImage()">Remove saved photo</button> }
+        <label>Item photo<input type="file" accept="image/png,image/webp,image/jpeg,image/gif" (change)="chooseImage($event)" /><small>{{ file()?.name || 'Optional. JPEG, PNG, WebP, or GIF, up to 10 MB.' }}</small></label>
+        <div class="actions"><button type="button" class="secondary" (click)="editing.set(null); file.set(null)">Cancel</button><button type="button" (click)="saveItem()">Save item</button></div>
+      </section>
+    }
+  </fieldset>
+} @else if (loadError()) {
+  <p role="alert">Menu settings could not be loaded.</p><button type="button" (click)="load()">Retry</button>
+} @else { <p role="status">Loading menu settings…</p> }

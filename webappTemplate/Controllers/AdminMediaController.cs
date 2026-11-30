@@ -245,7 +245,7 @@ namespace webappTemplate.Controllers
             [FromForm] ReplaceMediaRequest request,
             CancellationToken cancellationToken)
         {
-            if (usage is not (MediaUsage.AboutProfilePicture or MediaUsage.ContactBackground))
+            if (usage is not (MediaUsage.AboutProfilePicture or MediaUsage.ContactBackground or MediaUsage.HeroProduct))
                 return BadRequest(new { message = "That section image type is not supported." });
             if (request.File is null || request.File.Length == 0)
                 return BadRequest(new { message = "Choose an image first." });
@@ -277,9 +277,12 @@ namespace webappTemplate.Controllers
                 ContentType = contentType,
                 ByteLength = imageData.LongLength,
                 Usage = usage,
-                AltText = usage == MediaUsage.AboutProfilePicture
-                    ? "About Tin Roof Events"
-                    : "Contact Tin Roof Events",
+                AltText = usage switch
+                {
+                    MediaUsage.HeroProduct => "Featured product",
+                    MediaUsage.AboutProfilePicture => "About image",
+                    _ => "Contact background"
+                },
                 FocalPointX = 50,
                 FocalPointY = 50
             };
@@ -293,7 +296,7 @@ namespace webappTemplate.Controllers
             MediaUsage usage,
             CancellationToken cancellationToken)
         {
-            if (usage is not (MediaUsage.AboutProfilePicture or MediaUsage.ContactBackground))
+            if (usage is not (MediaUsage.AboutProfilePicture or MediaUsage.ContactBackground or MediaUsage.HeroProduct))
                 return BadRequest(new { message = "That section image type is not supported." });
 
             var existing = await _database.MediaItems
@@ -339,7 +342,7 @@ namespace webappTemplate.Controllers
                 });
             }
 
-            if (request.Usage is MediaUsage.SiteLogo or MediaUsage.HeroMedia or MediaUsage.PageBackground)
+            if (request.Usage is MediaUsage.SiteLogo or MediaUsage.HeroMedia or MediaUsage.PageBackground or MediaUsage.HeroProduct)
             {
                 return BadRequest(new
                 {

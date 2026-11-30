@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PublicApiService } from '../../services/public-api.service';
 import { HeroComponent } from '../hero/hero.component';
+import { MenuComponent } from '../menu/menu.component';
 import { AboutSectionComponent } from '../about/about-section.component';
 import { LinkTreeComponent } from '../linkTree/link-tree.component';
 import { ContactMeComponent } from '../contact-me/contact-me.component';
@@ -13,6 +16,7 @@ import { HomeCalendarPreviewComponent } from '../home-calendar-preview/home-cale
   selector: 'app-home',
   imports: [
     HeroComponent,
+    MenuComponent,
     AboutSectionComponent,
     ServicesShowcaseComponent,
     HomeGalleryPreviewComponent,
@@ -24,15 +28,25 @@ import { HomeCalendarPreviewComponent } from '../home-calendar-preview/home-cale
   ],
   template: `
     <app-hero></app-hero>
+    <app-menu [featured]="true"></app-menu>
     <app-about-section></app-about-section>
     <app-services-showcase></app-services-showcase>
     <app-home-gallery-preview></app-home-gallery-preview>
     <app-home-calendar-preview></app-home-calendar-preview>
     <app-youtube-feature></app-youtube-feature>
-    <app-contact-me></app-contact-me>
-    <app-link-tree></app-link-tree>
+    @if (contactEnabled()) { <app-contact-me></app-contact-me> }
+    @if (socialEnabled()) { <app-link-tree></app-link-tree> }
     <app-location-map></app-location-map>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeComponent {}
+export class HomeComponent {
+  readonly contactEnabled = signal(true);
+  readonly socialEnabled = signal(true);
+  constructor() {
+    inject(PublicApiService).getHomeFeatureSettings().pipe(takeUntilDestroyed()).subscribe(settings => {
+      this.contactEnabled.set(settings.contactEnabled ?? true);
+      this.socialEnabled.set(settings.socialEnabled ?? true);
+    });
+  }
+}

@@ -26,7 +26,6 @@ namespace webappTemplate.Data
                 passwordHasher,
                 logger);
 
-            await SeedSocialLinksAsync(database);
             await SeedSiteContentAsync(database);
             await SeedScheduleAsync(database);
 
@@ -99,33 +98,6 @@ namespace webappTemplate.Data
                 "Created the administrator account.");
         }
 
-        private static async Task SeedSocialLinksAsync(
-            AppDbContext database)
-        {
-            if (await database.SocialLinks.AnyAsync())
-            {
-                return;
-            }
-
-            var links = new[]
-            {
-                new SocialLink
-                {
-                    Platform = SocialPlatform.Facebook,
-                    DisplayStyle =
-                        SocialLinkDisplayStyle.TitleCard,
-                    Label = "Facebook",
-                    Handle = "Facebook Page",
-                    Url = "https://www.facebook.com/profile.php?id=100074226272534",
-                    DisplayOrder = 10
-                },
-                
-            };
-
-            database.SocialLinks.AddRange(links);
-            await database.SaveChangesAsync();
-        }
-
         private static async Task SeedSiteContentAsync(
             AppDbContext database)
         {
@@ -178,7 +150,6 @@ namespace webappTemplate.Data
                         })),
                     LabelsJson = JsonSerializer.Serialize(new[]
                     {
-                        new { name = "Steven", color = "#356bd6" },
                         new { name = "Main calendar", color = "#8b5cf6" }
                     }),
                     ServicesJson = JsonSerializer.Serialize(new[]
@@ -188,45 +159,6 @@ namespace webappTemplate.Data
                         "Consultation"
                     })
                 });
-            }
-
-            if (!await database.ScheduleEvents.AnyAsync())
-            {
-                var today = DateTime.UtcNow.Date;
-
-                database.ScheduleEvents.AddRange(
-                    new ScheduleEvent
-                    {
-                        Id = Guid.NewGuid(),
-                        Title = "Sample appointment",
-                        Label = "Steven",
-                        Color = "#356bd6",
-                        StartsAt = today.AddDays(2).AddHours(14),
-                        EndsAt = today.AddDays(2).AddHours(15)
-                    },
-                    new ScheduleEvent
-                    {
-                        Id = Guid.NewGuid(),
-                        Title = "Closed for holiday",
-                        EventType = "Closed",
-                        Color = "#64748b",
-                        StartsAt = today.AddDays(7),
-                        EndsAt = today.AddDays(8),
-                        IsAllDay = true,
-                        IsBlocked = true
-                    },
-                    new ScheduleEvent
-                    {
-                        Id = Guid.NewGuid(),
-                        Title = "Sample multi-day event",
-                        EventType = "Event",
-                        Label = "Main calendar",
-                        Color = "#8b5cf6",
-                        StartsAt = today.AddDays(12),
-                        EndsAt = today.AddDays(14).AddHours(23).AddMinutes(59),
-                        IsAllDay = true,
-                        IsBlocked = true
-                    });
             }
 
             await database.SaveChangesAsync();

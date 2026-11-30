@@ -1,4 +1,6 @@
 :root {
+  --logo-filter: none;
+  --logo-tint-color: #382015;
   color-scheme: dark;
   --site-background-color: #e9eef5;
   --site-background-image: none;
@@ -45,6 +47,8 @@
   --radius-lg: 30px;
   --blur: blur(20px) saturate(135%);
 }
+.logo-filter-definitions { position: absolute; pointer-events: none; }
+.site-logo-image { filter: var(--logo-filter, none) !important; }
 
 *,
 *::before,
@@ -82,7 +86,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-app-home, app-privacy, app-terms {
+app-home, app-privacy, app-terms, .public-page {
   --text: #172033;
   --text-soft: rgba(39, 50, 67, 0.72);
   --text-muted: rgba(55, 68, 88, 0.52);
@@ -109,10 +113,23 @@ app-home, app-privacy, app-terms {
   background-attachment: fixed;
 }
 
-app-admin-panel h1,
-app-admin-panel h2,
-app-admin-panel h3,
-app-admin-panel h4 {
+app-home [id] { scroll-margin-top: 110px; }
+
+/* Preview device sizes control heading breakpoints independently of the editor. */
+.public-page { container: page-preview / inline-size; }
+.public-page app-content-viewer .content-body h1 { font-size: var(--h1-font-size); }
+.public-page app-content-viewer .content-body h2 { font-size: var(--h2-font-size); }
+.public-page app-content-viewer .content-body h3 { font-size: var(--h3-font-size); }
+@container page-preview (max-width: 640px) {
+  .public-page app-content-viewer .content-body h1 { font-size: min(var(--h1-font-size), 3.75rem); }
+  .public-page app-content-viewer .content-body h2 { font-size: min(var(--h2-font-size), 3rem); }
+  .public-page app-content-viewer .content-body h3 { font-size: min(var(--h3-font-size), 2rem); }
+}
+
+app-admin-panel h1:not(.public-page *),
+app-admin-panel h2:not(.public-page *),
+app-admin-panel h3:not(.public-page *),
+app-admin-panel h4:not(.public-page *) {
   color: #172033;
   text-shadow: none;
 }
@@ -259,7 +276,7 @@ p {
 }
 
 /* Shared branding applies to copy even where component styles set local fonts. */
-:is(app-home, app-admin-panel, app-privacy, app-terms, app-gallery) p:not(.typography-preview),
+:is(app-home, app-admin-panel, app-privacy, app-terms, app-gallery, app-menu, .public-page) p:not(.typography-preview),
 :is(app-home, app-admin-panel) .eyebrow {
  font-family: var(--p-font-family, Arial, sans-serif) !important;
  font-size: var(--p-font-size, 16px) !important;

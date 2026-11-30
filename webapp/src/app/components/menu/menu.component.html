@@ -1,0 +1,48 @@
+@if (data(); as menu) {
+  @if (menu.settings.enabled && (!featured() || (menu.settings.featuredEnabled && items().length))) {
+    <section class="menu-section" [class.full-menu]="!featured()" id="menu">
+      <header class="menu-heading">
+        <div>
+          @if (menu.settings.eyebrow) { <p class="eyebrow">{{ menu.settings.eyebrow }}</p> }
+          @if (featured()) { <h2>{{ menu.settings.featuredHeading }}</h2> }
+          @else { <h1>{{ menu.settings.heading }}</h1> }
+          @if (menu.settings.description) { <p>{{ menu.settings.description }}</p> }
+        </div>
+        @if (featured()) { <a routerLink="/menu" class="menu-link">View full menu</a> }
+        @else { <a routerLink="/" class="menu-link">Home</a> }
+      </header>
+      @if (!featured() && categories().length > 1) {
+        <nav class="category-links" aria-label="Menu categories">
+          @for (category of categories(); track category; let index = $index) {
+            <a routerLink="/menu" [fragment]="'menu-category-' + index">{{ category }}</a>
+          }
+        </nav>
+      }
+      @for (category of categories(); track category; let index = $index) {
+        <section class="menu-category" [id]="'menu-category-' + index">
+          @if (!featured()) { <h2>{{ category }}</h2> }
+          <div class="menu-grid">
+            @for (item of items(); track item.id) {
+              @if (featured() || item.category === category) {
+                <article class="menu-item">
+                  @if (item.image; as image) { <img [src]="image.contentUrl" [alt]="image.altText || item.title" loading="lazy" /> }
+                  <div class="item-copy">
+                    <div class="item-heading"><h3>{{ item.title }}</h3><span class="price">{{ item.price | currency:menu.settings.currencyCode:'symbol':'1.2-2' }}</span></div>
+                    @if (item.summary) { <p>{{ item.summary }}</p> }
+                  </div>
+                </article>
+              }
+            }
+          </div>
+        </section>
+      } @empty { <p class="menu-state">The menu is being updated. Please check back soon.</p> }
+    </section>
+  } @else if (!featured()) {
+    <section class="menu-section full-menu menu-state"><h1>{{ menu.settings.heading }}</h1><p>The menu is currently unavailable.</p><a routerLink="/">Return home</a></section>
+  }
+} @else if (!featured()) {
+  <section class="menu-section full-menu menu-state" role="status">
+    <p>{{ failed() ? 'The menu could not be loaded. Please try again later.' : 'Loading menu…' }}</p>
+    <a routerLink="/">Return home</a>
+  </section>
+}

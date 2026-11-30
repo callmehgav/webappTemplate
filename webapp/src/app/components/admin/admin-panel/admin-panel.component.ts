@@ -9,7 +9,9 @@ import { ScheduleSettingsComponent } from '../settings/schedule-settings/schedul
 import { GallerySettingsComponent } from '../settings/gallery-settings/gallery-settings.component';
 import { HomeFeatureSettingsComponent } from '../settings/home-feature-settings/home-feature-settings.component';
 import { ServicesSettingsComponent } from '../settings/services-settings/services-settings.component';
-type AdminSectionId = 'insights' | 'schedule' | 'branding' | 'gallery' | 'services' | 'home-features' | 'social-links' | 'email';
+import { MenuSettingsComponent } from '../settings/menu-settings/menu-settings.component';
+import { HeaderSettingsComponent } from '../settings/header-settings/header-settings.component';
+type AdminSectionId = 'insights' | 'schedule' | 'branding' | 'header' | 'gallery' | 'services' | 'home-features' | 'social-links' | 'email' | 'menu';
 
 interface AdminSection {
   id: AdminSectionId;
@@ -56,6 +58,9 @@ export class AdminPanelComponent {
       component: ServicesSettingsComponent
     },
     {
+      id: 'menu', label: 'Menu', description: 'Items, prices, categories, photos, and featured selections', component: MenuSettingsComponent
+    },
+    {
       id: 'home-features',
       label: 'Home Features',
       description: 'Choose homepage sections, photos, video, and map',
@@ -64,14 +69,17 @@ export class AdminPanelComponent {
     {
       id: 'social-links',
       label: 'Social Links',
-      description: 'Manage public links and profiles',
+      description: 'Manage public links, profiles, and the home page social section',
       component: SocialLinksSettingsComponent
     },
     {
       id: 'branding',
       label: 'Site Styles',
-      description: 'Logo, media, backgrounds, typography, and colors',
+      description: 'Hero styles, logo, backgrounds, typography, and colors',
       component: BrandingSettingsComponent
+    },
+    {
+      id: 'header', label: 'Header', description: 'Navigation buttons, alignment, and edge bounds', component: HeaderSettingsComponent
     },
     {
       id: 'email',
@@ -80,6 +88,16 @@ export class AdminPanelComponent {
       component: EmailSettingsComponent
     }
   ];
+
+  readonly navigationGroups = [
+    { label: 'Website design', sections: this.orderedSections('branding', 'header') },
+    { label: 'Component control', sections: this.orderedSections('home-features', 'schedule', 'gallery', 'services', 'menu', 'social-links') },
+    { label: '', sections: this.orderedSections('email', 'insights') }
+  ];
+
+  private orderedSections(...ids: AdminSectionId[]): AdminSection[] {
+    return ids.map(id => this.sections.find(section => section.id === id)!);
+  }
 
   readonly activeSection = signal<AdminSection>(
     this.sections[0]

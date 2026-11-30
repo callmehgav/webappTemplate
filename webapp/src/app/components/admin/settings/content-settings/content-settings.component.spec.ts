@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContentSettingsComponent } from './content-settings.component';
 import { AdminApiService } from '../../../../services/admin-api.service';
 import { of } from 'rxjs';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 describe('ContentSettingsComponent', () => {
   let component: ContentSettingsComponent;
@@ -10,7 +13,7 @@ describe('ContentSettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContentSettingsComponent],
-      providers: [{ provide: AdminApiService, useValue: { get: () => of([{ id: 'about', contentKey: 'about.body', title: 'About', content: 'Our beautiful venue', format: 1, isVisible: true, concurrencyStamp: 'stamp', updatedUtc: '2026-10-08T00:00:00Z' }]) } }]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: AdminApiService, useValue: { get: () => of([{ id: 'about', contentKey: 'about.body', title: 'About', content: 'Our beautiful venue', format: 1, isVisible: true, concurrencyStamp: 'stamp', updatedUtc: '2026-10-08T00:00:00Z' }]) } }]
     })
       .compileComponents();
 
@@ -21,6 +24,20 @@ describe('ContentSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('previews the complete About section with the draft photo and a heading visibility control', () => {
+    fixture.componentRef.setInput('aboutImageUrl', '/draft-about.png');
+    component.contentForm.controls.title.setValue('Our story');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.content-preview .about-image')?.getAttribute('src')).toBe('/draft-about.png');
+    expect(root.querySelector('.content-preview .about-bio h2')?.textContent).toBe('Our story');
+    expect(root.querySelector('.content-preview .contact-link')?.textContent).toContain('Contact us');
+    const visibility = root.querySelector<HTMLInputElement>('.content-toolbar input[type="checkbox"]')!;
+    visibility.click();
+    expect(component.contentForm.controls.isVisible.value).toBeFalse();
+    expect(component.contentForm.dirty).toBeTrue();
   });
 
   it('adds bold formatting to selected text and renders it in the preview', () => {

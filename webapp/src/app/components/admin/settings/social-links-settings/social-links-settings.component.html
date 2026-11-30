@@ -14,6 +14,24 @@
     </button>
   </header>
 
+  <section class="home-section-settings" aria-label="Home page social section">
+    @if (sectionSettings(); as config) {
+      <div class="home-section-heading">
+        <div><h3>Stay connected</h3><p>Choose how the social links section appears on the home page.</p></div>
+        <label class="switch-row"><input type="checkbox" [(ngModel)]="config.socialEnabled" [disabled]="sectionSaving()" /><span>Show on home page</span></label>
+      </div>
+      <fieldset class="home-section-fields" [disabled]="sectionSaving()">
+        <div class="form-grid">
+          <label><span>Section label</span><input [(ngModel)]="config.socialEyebrow" maxlength="1000" /></label>
+          <label><span>Heading</span><input [(ngModel)]="config.socialHeading" maxlength="1000" /></label>
+        </div>
+        <button type="button" class="primary-button" (click)="saveSectionSettings()">{{ sectionSaving() ? 'Saving…' : 'Save social section' }}</button>
+      </fieldset>
+    } @else if (!sectionError()) { <p class="status-message">Loading home page section settings…</p> }
+    @if (sectionError()) { <p class="message error-message" role="alert">{{ sectionError() }}</p> }
+    @if (sectionSuccess()) { <p class="message success-message" role="status">{{ sectionSuccess() }}</p> }
+  </section>
+
   @if (isLoading()) {
     <p class="status-message">Loading social links...</p>
   } @else {

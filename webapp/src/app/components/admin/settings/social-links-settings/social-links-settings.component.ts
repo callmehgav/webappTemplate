@@ -9,8 +9,9 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Observable, of, switchMap } from 'rxjs';
+import { firstValueFrom, Observable, of, switchMap } from 'rxjs';
 import { AdminApiService } from '../../../../services/admin-api.service';
+import { HomeFeatureSettings, PublicApiService } from '../../../../services/public-api.service';
 
 enum SocialPlatform {
   Custom = 0,
@@ -76,6 +77,10 @@ interface DeleteResponse {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SocialLinksSettingsComponent implements OnInit, OnDestroy {
+  readonly sectionSettings = signal<Pick<HomeFeatureSettings, 'socialEnabled' | 'socialEyebrow' | 'socialHeading'> | null>(null);
+  readonly sectionSaving = signal(false);
+  readonly sectionError = signal('');
+  readonly sectionSuccess = signal('');
   private readonly confirmation = inject(ConfirmationService);
   readonly SocialLinkDisplayStyle = SocialLinkDisplayStyle;
 
@@ -111,10 +116,33 @@ export class SocialLinksSettingsComponent implements OnInit, OnDestroy {
   readonly successMessage = signal('');
   readonly errorMessage = signal('');
 
-  constructor(private readonly adminApi: AdminApiService) {}
+  constructor(private readonly adminApi: AdminApiService, private readonly publicApi: PublicApiService) {}
 
   ngOnInit(): void {
     this.loadLinks();
+    this.adminApi.get<HomeFeatureSettings>('/home-features').subscribe({
+      next: settings => this.sectionSettings.set({ socialEnabled: settings.socialEnabled ?? true,
+        socialEyebrow: settings.socialEyebrow ?? 'Stay connected', socialHeading: settings.socialHeading ?? 'Follow along' }),
+      error: () => this.sectionError.set('The home page social section settings could not be loaded.')
+    });
+  }
+
+  async saveSectionSettings(): Promise<void> {
+    const draft = this.sectionSettings();
+    if (!draft || this.sectionSaving()) return;
+    const changes = { ...draft };
+    this.sectionSaving.set(true);
+    this.sectionError.set('');
+    this.sectionSuccess.set('');
+    try {
+      const latest = await firstValueFrom(this.adminApi.get<HomeFeatureSettings>('/home-features'));
+      const payload = Object.fromEntries(Object.entries({ ...latest, ...changes }).filter(([key]) => !key.startsWith('hero')));
+      const saved = await firstValueFrom(this.adminApi.put<HomeFeatureSettings>('/home-features/admin/settings', payload));
+      this.publicApi.updateHomeFeatureSettingsCache(saved);
+      this.sectionSuccess.set('Social section saved.');
+    } catch (error: any) {
+      this.sectionError.set(error?.error?.message || 'The social section settings could not be saved.');
+    } finally { this.sectionSaving.set(false); }
   }
 
   ngOnDestroy(): void {

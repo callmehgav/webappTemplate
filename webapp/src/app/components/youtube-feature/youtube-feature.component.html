@@ -1,6 +1,6 @@
 @if (settings(); as config) {
   @if (config.youTubeEnabled && config.youTubeUrl) {
-    <section class="feature-section" [attr.aria-label]="config.youTubeHeading">
+    <section class="feature-section" id="youtube-feature" [attr.aria-label]="config.youTubeHeading">
       @if (embedUrl(); as source) {
         <div class="video-shell">
           <iframe
