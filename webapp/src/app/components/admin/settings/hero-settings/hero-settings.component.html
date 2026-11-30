@@ -6,7 +6,7 @@
         [product]="previewProduct()" [imageLayout]="previewImageLayout()" [theme]="previewStyles()"></app-site-preview>
     </aside>
     <section class="settings-card hero-settings">
-      <div class="card-heading"><div><span class="eyebrow">First impression</span><h3>Hero style</h3><p>Show your logo, introduce your site, or feature a product. Product showcase uses the website background. Other styles use hero media when set, otherwise the website background.</p></div></div>
+      <div class="card-heading"><div><span class="eyebrow">First impression</span><h3>Hero style</h3><p>Show your logo, introduce your site, or feature a product. Product showcase has its own background color and opacity. Other styles use hero media when set, otherwise the website background.</p></div></div>
       <label>Style
         <select [(ngModel)]="config.heroStyle" (ngModelChange)="heroStyleChange.emit($event)">
           <option value="logo-only">Logo only</option>
@@ -18,7 +18,16 @@
         <ng-container [ngTemplateOutlet]="mediaEditor()"></ng-container>
       }
       @if (config.heroStyle === 'product') {
-        <p>Background: website background. The hero image or video is not used for Product showcase.</p>
+        <div class="hero-text-block">
+          <h4>Product background</h4>
+          <app-color-picker label="Product showcase background" [value]="config.heroProductBackgroundColor || previewStyles()['--site-background-color'] || '#f6ead5'"
+            (valueChange)="config.heroProductBackgroundColor = $event" />
+          <label>Background opacity · {{ config.heroProductBackgroundOpacity }}%
+            <input type="range" min="0" max="100" step="1" [(ngModel)]="config.heroProductBackgroundOpacity" />
+          </label>
+          <small>0% reveals the website background. 100% gives a solid color. Text and photos stay fully visible.</small>
+          <button type="button" class="secondary" (click)="config.heroProductBackgroundColor = ''">Use website background color</button>
+        </div>
       }
       @if (config.heroStyle === 'content' || config.heroStyle === 'product') {
         <label>Eyebrow text<input [(ngModel)]="config.heroEyebrow" maxlength="150" placeholder="A short introduction" /></label>

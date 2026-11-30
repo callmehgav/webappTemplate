@@ -1,4 +1,5 @@
 import { HeroSettingsComponent } from '../hero-settings/hero-settings.component';
+import { ColorPickerComponent } from '../../../ui/color-picker/color-picker.component';
 import { inject } from '@angular/core';
 import { ConfirmationService } from '../../../../services/confirmation.service';
 import {
@@ -34,7 +35,7 @@ interface AdminMediaItem {
 
 @Component({
   selector: 'app-branding-settings',
-  imports: [HeroSettingsComponent, FormsModule],
+  imports: [HeroSettingsComponent, FormsModule, ColorPickerComponent],
   templateUrl: './branding-settings.component.html',
   styleUrls: ['./branding-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -432,8 +433,8 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
     this.backgroundSuccessMessage.set('');
   }
 
-  onBackgroundColorChanged(event: Event): void {
-    this.backgroundColor.set((event.target as HTMLInputElement).value);
+  onBackgroundColorChanged(color: string): void {
+    this.backgroundColor.set(color);
     if (this.useBackgroundImage()) {
       this.useAmbientBackground.set(true);
     }

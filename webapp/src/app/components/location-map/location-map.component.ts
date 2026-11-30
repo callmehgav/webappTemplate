@@ -131,7 +131,7 @@ export class LocationMapComponent implements OnInit, OnDestroy {
       const image = document.createElement('img');
       image.src = logo.contentUrl;
       image.alt = '';
-      image.className = 'brand-map-pin-logo site-logo-image';
+      image.className = 'brand-map-pin-logo';
       pin.appendChild(image);
     } else {
       const fallback = document.createElement('span');

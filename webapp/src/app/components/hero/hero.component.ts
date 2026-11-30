@@ -38,7 +38,9 @@ export class HeroComponent implements OnInit {
     '--hero-top-font-family': this.branding.fontStack(this.displayedSettings()?.heroTopFontFamily ?? 'Georgia'),
     '--hero-bottom-font-family': this.branding.fontStack(this.displayedSettings()?.heroBottomFontFamily ?? 'Georgia'),
     '--hero-top-font-size': (this.displayedSettings()?.heroTopFontSize ?? 88) + 'px',
-    '--hero-bottom-font-size': (this.displayedSettings()?.heroBottomFontSize ?? 88) + 'px'
+    '--hero-bottom-font-size': (this.displayedSettings()?.heroBottomFontSize ?? 88) + 'px',
+    '--hero-product-background-color': this.displayedSettings()?.heroProductBackgroundColor || 'var(--site-background-color, #f6ead5)',
+    '--hero-product-background-opacity': String((this.displayedSettings()?.heroProductBackgroundOpacity ?? 90) / 100)
   }));
   readonly displayedLogo = computed(() => this.preview() ? this.previewLogo() : this.logoUrl());
   readonly displayedProduct = computed(() => this.preview() ? this.previewProduct() : this.productImage());

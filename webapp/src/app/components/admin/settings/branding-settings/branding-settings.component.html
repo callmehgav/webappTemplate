@@ -56,9 +56,9 @@
 
     <fieldset class="logo-color-controls" [disabled]="isBackgroundLoading() || isLogoTintSaving()">
       <legend>Logo color conversion</legend>
-      <p>Turn a transparent logo into a single color in the hero, header, and map. The original upload stays intact.</p>
+      <p>Turn a transparent logo into a single color in the hero and header. The map pin uses the original logo.</p>
       <label class="logo-color-toggle"><input type="checkbox" [checked]="logoTintEnabled()" (change)="logoTintEnabled.set($any($event.target).checked)" />Use a custom logo color</label>
-      <label class="logo-color-picker">Tint color<input type="color" [value]="logoTintColor()" (input)="logoTintColor.set($any($event.target).value)" [disabled]="!logoTintEnabled()" /><span>{{ logoTintColor() }}</span></label>
+      <div class="logo-color-picker"><span>Tint color</span><app-color-picker label="Logo tint color" [value]="logoTintColor()" (valueChange)="logoTintColor.set($event)" [disabled]="!logoTintEnabled()" /></div>
       <p>Transparent PNG or WebP works best. Turn off custom color to restore the original colors.</p>
       <div class="logo-color-actions">
         <button type="button" class="secondary-button" (click)="useEspressoLogoTint()">Espresso</button>
@@ -216,18 +216,14 @@
           </button>
         </div>
 
-        <label class="color-field">
+        <div class="color-field">
           <span>Background color</span>
           <span class="color-control">
-            <input
-              type="color"
-              [value]="backgroundColor()"
-              [disabled]="isBackgroundSaving()"
-              (input)="onBackgroundColorChanged($event)" />
-            <code>{{ backgroundColor() }}</code>
+            <app-color-picker label="Background color" [value]="backgroundColor()" [disabled]="isBackgroundSaving()"
+              (valueChange)="onBackgroundColorChanged($event)" />
           </span>
           <small>This color is also used while an image loads.</small>
-        </label>
+        </div>
 
         <label class="file-field">
           <span>Background image</span>
@@ -293,7 +289,7 @@
         </select>
       </label>
       <label>Size <input type="number" min="36" max="140" [value]="h1FontSize()" (input)="h1FontSize.set(+$any($event.target).value)" /></label>
-      <label>Color <input type="color" [value]="h1Color()" (input)="h1Color.set($any($event.target).value)" /></label>
+      <div class="type-color-control"><span>Color</span><app-color-picker label="H1 color" [value]="h1Color()" (valueChange)="h1Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h1FontFamily()" [style.font-size.px]="h1FontSize()" [style.color]="h1Color()">{{ typographySample() }}</div>
     </section>
 
@@ -305,7 +301,7 @@
         </select>
       </label>
       <label>Size <input type="number" min="28" max="96" [value]="h2FontSize()" (input)="h2FontSize.set(+$any($event.target).value)" /></label>
-      <label>Color <input type="color" [value]="h2Color()" (input)="h2Color.set($any($event.target).value)" /></label>
+      <div class="type-color-control"><span>Color</span><app-color-picker label="H2 color" [value]="h2Color()" (valueChange)="h2Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h2FontFamily()" [style.font-size.px]="h2FontSize()" [style.color]="h2Color()">{{ typographySample() }}</div>
     </section>
 
@@ -317,20 +313,20 @@
         </select>
       </label>
       <label>Size <input type="number" min="20" max="64" [value]="h3FontSize()" (input)="h3FontSize.set(+$any($event.target).value)" /></label>
-      <label>Color <input type="color" [value]="h3Color()" (input)="h3Color.set($any($event.target).value)" /></label>
+      <div class="type-color-control"><span>Color</span><app-color-picker label="H3 color" [value]="h3Color()" (valueChange)="h3Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h3FontFamily()" [style.font-size.px]="h3FontSize()" [style.color]="h3Color()">{{ typographySample() }}</div>
     </section>
     <section class="type-control paragraph-control">
  <span class="eyebrow">Paragraphs &amp; section labels</span>
  <label>Font <select [ngModel]="pFontFamily()" (ngModelChange)="pFontFamily.set($event)">@for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }</select></label>
  <label>Size <input type="number" min="10" max="40" [value]="pFontSize()" (input)="pFontSize.set(+$any($event.target).value)" /></label>
- <label>Color <input type="color" [value]="pColor()" (input)="pColor.set($any($event.target).value)" /></label>
+ <div class="type-color-control"><span>Color</span><app-color-picker label="Paragraph color" [value]="pColor()" (valueChange)="pColor.set($event)" /></div>
  <p class="typography-preview" [style.font-family]="pFontFamily()" [style.font-size.px]="pFontSize()" [style.color]="pColor()">{{ typographySample() }}</p>
 </section>
 <section class="type-control button-control">
  <span class="eyebrow">Button colors</span>
- <label>Background <input type="color" [value]="buttonColor()" (input)="buttonColor.set($any($event.target).value)" /></label>
- <label>Text <input type="color" [value]="buttonTextColor()" (input)="buttonTextColor.set($any($event.target).value)" /></label>
+ <div class="type-color-control"><span>Background</span><app-color-picker label="Button background color" [value]="buttonColor()" (valueChange)="buttonColor.set($event)" /></div>
+ <div class="type-color-control"><span>Text</span><app-color-picker label="Button text color" [value]="buttonTextColor()" (valueChange)="buttonTextColor.set($event)" /></div>
  <button type="button" class="brand-test-button" [style.background]="buttonColor()" [style.color]="buttonTextColor()">Test button</button>
 </section>
   </div>

@@ -4,10 +4,11 @@
   display: grid;
   align-items: start;
 }
-/* Let the configured background show quietly behind the composition. */
+/* Blend only the background layer; text and product photos remain fully opaque. */
 .hero.editorial-style.website-background::before {
   content: '';
-  background: color-mix(in srgb, var(--site-background-color, #f6ead5) 90%, transparent);
+  background: var(--hero-product-background-color, var(--site-background-color, #f6ead5));
+  opacity: var(--hero-product-background-opacity, .9);
 }
 .editorial-shell {
   /* Scale both columns with the photo so its 5:7 frame also fits shorter screens. */

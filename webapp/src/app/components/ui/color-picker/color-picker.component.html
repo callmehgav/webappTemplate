@@ -1,0 +1,23 @@
+<button #trigger type="button" class="color-trigger" [disabled]="disabled()" [attr.aria-label]="label() + ': ' + value()"
+  aria-haspopup="dialog" [attr.aria-expanded]="opened()" (click)="toggle()">
+  <span class="swatch" [style.background-color]="value()"></span><span class="color-value">{{ value() }}</span>
+</button>
+@if (opened()) {
+  <section class="picker" role="dialog" [attr.aria-label]="label() + ' picker'" [style.left.px]="left()" [style.top.px]="top()">
+    <header><span>{{ label() }}</span><button type="button" class="close" aria-label="Close color picker" (click)="close()">×</button></header>
+    <div class="color-plane" [style.background-color]="'hsl(' + hsv().h + ' 100% 50%)'"
+      tabindex="0" role="group" aria-label="Saturation and brightness. Use left and right arrows for saturation, up and down for brightness."
+      (pointerdown)="pick($event)" (pointermove)="pick($event)" (keydown)="adjust($event)">
+      <span class="cursor" [style.left.%]="hsv().s * 100" [style.top.%]="(1 - hsv().v) * 100" [style.background-color]="value()"></span>
+    </div>
+    <div class="picker-controls">
+      <input class="hue" type="range" min="0" max="359" step="1" [value]="hsv().h" aria-label="Hue" (input)="setHue(+$any($event.target).value)" />
+      <label class="hex-label">HEX
+        <input #hexField class="hex-input" type="text" [value]="draft()" maxlength="7" spellcheck="false" autocomplete="off"
+          [attr.aria-label]="label() + ' hex value'" [attr.aria-invalid]="invalid()"
+          (input)="editHex($any($event.target).value)" (blur)="commitHex()" (keydown.enter)="commitHex()" />
+      </label>
+      @if (invalid()) { <small role="alert">Enter a hex color, such as #382015.</small> }
+    </div>
+  </section>
+}

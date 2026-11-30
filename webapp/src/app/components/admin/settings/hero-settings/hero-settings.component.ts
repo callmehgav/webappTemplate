@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, EventEmitter, input, OnDestroy, OnInit, Output, signal, TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { ColorPickerComponent } from '../../../ui/color-picker/color-picker.component';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
@@ -15,12 +16,12 @@ import { ToastService } from '../../../../services/toast.service';
 interface AdminMediaItem { contentUrl: string; contentType?: string; }
 
 export const HERO_SETTING_KEYS = ['heroStyle', 'heroEyebrow', 'heroTitle', 'heroDescription',
-  'heroButtons', 'heroProductAlt',
+  'heroButtons', 'heroProductAlt', 'heroProductBackgroundColor', 'heroProductBackgroundOpacity',
   'heroTopText', 'heroBottomText', 'heroTopFontFamily', 'heroBottomFontFamily', 'heroTopFontSize', 'heroBottomFontSize'] as const;
 
 @Component({
   selector: 'app-hero-settings',
-  imports: [FormsModule, SitePreviewComponent, NgTemplateOutlet],
+  imports: [FormsModule, SitePreviewComponent, NgTemplateOutlet, ColorPickerComponent],
   templateUrl: './hero-settings.component.html',
   styleUrls: ['./hero-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -72,6 +73,8 @@ export class HeroSettingsComponent implements OnInit, OnDestroy {
       next: settings => {
         this.settings.set({ ...settings, heroStyle: settings.heroStyle ?? 'logo-only',
           heroTopText: settings.heroTopText ?? settings.heroTitle,
+          heroProductBackgroundColor: settings.heroProductBackgroundColor ?? '',
+          heroProductBackgroundOpacity: settings.heroProductBackgroundOpacity ?? 90,
           heroBottomText: settings.heroBottomText ?? '',
           heroTopFontFamily: settings.heroTopFontFamily ?? 'Georgia', heroBottomFontFamily: settings.heroBottomFontFamily ?? 'Georgia',
           heroTopFontSize: settings.heroTopFontSize ?? 88, heroBottomFontSize: settings.heroBottomFontSize ?? 88,

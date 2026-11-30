@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ColorPickerComponent } from '../../../ui/color-picker/color-picker.component';
 import { forkJoin } from 'rxjs';
 import { AdminApiService } from '../../../../services/admin-api.service';
 import { ToastService } from '../../../../services/toast.service';
@@ -25,7 +26,7 @@ interface EventEditor {
 
 @Component({
   selector: 'app-schedule-settings',
-  imports: [FormsModule, CalendarComponent, ConfirmDialogComponent],
+  imports: [FormsModule, CalendarComponent, ConfirmDialogComponent, ColorPickerComponent],
   templateUrl: './schedule-settings.component.html',
   styleUrls: ['./schedule-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

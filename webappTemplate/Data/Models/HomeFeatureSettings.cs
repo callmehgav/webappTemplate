@@ -15,6 +15,8 @@ namespace webappTemplate.Data.Models
         public string HeroDescription { get; set; } = string.Empty;
         public string HeroButtonsJson { get; set; } = "[]";
         public string HeroProductAlt { get; set; } = string.Empty;
+        public string HeroProductBackgroundColor { get; set; } = string.Empty;
+        public int HeroProductBackgroundOpacity { get; set; } = 90;
         public bool YouTubeEnabled { get; set; }
         public string YouTubeUrl { get; set; } = string.Empty;
         public string YouTubeHeading { get; set; } = "Latest on YouTube";

@@ -15,18 +15,7 @@
       <label>Description<textarea [(ngModel)]="config.description" maxlength="1000" rows="3"></textarea></label>
       <button type="button" (click)="saveSettings()">Save menu settings</button>
     </section>
-    <section class="settings-card">
-      <div class="heading"><h3>Menu items</h3><button type="button" (click)="edit()">Add item</button></div>
-      <p>Items with “Featured on home page” selected appear in the home preview, up to the configured limit. Categories are created from your item category names.</p>
-      @for (item of items(); track item.id) {
-        <div class="item-row">
-          @if (item.image) { <img [src]="item.image.contentUrl" [alt]="item.title" /> }
-          <div><strong>{{ item.title }}</strong><small>{{ item.category }} · {{ item.price }} {{ config.currencyCode }}{{ item.isFeatured ? ' · Featured' : '' }}{{ !item.isVisible ? ' · Hidden' : '' }}</small></div>
-          <button type="button" class="secondary" (click)="edit(item)">Edit</button>
-          <button type="button" class="secondary" (click)="remove(item)">Delete</button>
-        </div>
-      } @empty { <p>No items yet. Add your first menu item.</p> }
-    </section>
+    <div class="heading"><h3>Manage items</h3><button type="button" (click)="edit()">Add item</button></div>
     @if (editing(); as item) {
       <section class="settings-card item-editor">
         <h3>{{ item.id ? 'Edit item' : 'New item' }}</h3>
@@ -44,6 +33,18 @@
         <div class="actions"><button type="button" class="secondary" (click)="editing.set(null); file.set(null)">Cancel</button><button type="button" (click)="saveItem()">Save item</button></div>
       </section>
     }
+    <section class="settings-card">
+      <h3>Menu items</h3>
+      <p>Items with “Featured on home page” selected appear in the home preview, up to the configured limit. Categories are created from your item category names.</p>
+      @for (item of items(); track item.id) {
+        <div class="item-row">
+          @if (item.image) { <img [src]="item.image.contentUrl" [alt]="item.title" /> }
+          <div><strong>{{ item.title }}</strong><small>{{ item.category }} · {{ item.price }} {{ config.currencyCode }}{{ item.isFeatured ? ' · Featured' : '' }}{{ !item.isVisible ? ' · Hidden' : '' }}</small></div>
+          <button type="button" class="secondary" (click)="edit(item)">Edit</button>
+          <button type="button" class="secondary" (click)="remove(item)">Delete</button>
+        </div>
+      } @empty { <p>No items yet. Add your first menu item.</p> }
+    </section>
   </fieldset>
 } @else if (loadError()) {
   <p role="alert">Menu settings could not be loaded.</p><button type="button" (click)="load()">Retry</button>

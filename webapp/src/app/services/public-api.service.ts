@@ -107,6 +107,8 @@ export interface HomeFeatureSettings {
   heroBottomFontSize: number;
   heroStyle: 'logo-only' | 'content' | 'product';
   heroProductAlt: string;
+  heroProductBackgroundColor: string;
+  heroProductBackgroundOpacity: number;
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;

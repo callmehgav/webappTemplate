@@ -134,6 +134,8 @@ namespace webappTemplate.Data
                 entity.Property(x => x.HeroTopFontFamily).HasMaxLength(100).HasDefaultValue("Georgia").IsRequired();
                 entity.Property(x => x.HeroBottomFontFamily).HasMaxLength(100).HasDefaultValue("Georgia").IsRequired();
                 entity.Property(x => x.HeroTopFontSize).HasDefaultValue(88);
+                entity.Property(x => x.HeroProductBackgroundColor).HasMaxLength(7).HasDefaultValue("").IsRequired();
+                entity.Property(x => x.HeroProductBackgroundOpacity).HasDefaultValue(90);
                 entity.Property(x => x.HeroBottomFontSize).HasDefaultValue(88);
                 entity.Property(x => x.YouTubeUrl).HasMaxLength(500).IsRequired();
                 entity.Property(x => x.YouTubeHeading).HasMaxLength(150).IsRequired();

@@ -125,7 +125,7 @@
       @for (label of config.labels; track $index) {
         <div class="label-row">
           <input [(ngModel)]="label.name" aria-label="Label name" placeholder="Label name" />
-          <input type="color" [(ngModel)]="label.color" aria-label="Label color" />
+          <app-color-picker label="Calendar label color" [value]="label.color" (valueChange)="label.color = $event" />
           <button type="button" aria-label="Remove label" (click)="removeLabel($index)">Remove</button>
         </div>
       }

@@ -10,7 +10,6 @@ h4 { margin-top: 26px; font-size: .92rem; }
 form, .settings-card { display: flex; flex-direction: column; gap: 14px; }
 label { color: #344054; font-size: .78rem; font-weight: 700; }
 input, select, textarea { width: 100%; margin-top: 5px; padding: 8px 9px; border: 1px solid #cfd6e2; border-radius: 6px; background: #fff; color: #172033; font: 400 .85rem/1.4 inherit; }
-input[type="color"] { height: 36px; padding: 3px; }
 input[type="checkbox"] { width: 15px; height: 15px; margin: 0; }
 .two-columns, .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .checks, .toggle-row { display: flex; flex-wrap: wrap; gap: 12px 20px; }
@@ -29,9 +28,8 @@ button.danger { border-color: #e6b6b6; color: #a52b2b; }
 .labels-heading h4 { margin-top: 0; }
 .labels-heading p { margin: 4px 0 0; color: #667085; font: 400 .78rem/1.4 inherit; text-shadow: none; }
 .label-list { display: flex; flex-direction: column; gap: 8px; }
-.label-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; gap: 8px; align-items: center; }
+.label-row { display: grid; grid-template-columns: minmax(0, 1fr) 145px auto; gap: 8px; align-items: center; }
 .label-row input { margin: 0; }
-.label-row input[type="color"] { width: 64px; }
 .services-field { margin-top: 8px; }
 .save-settings { align-self: flex-start; }
 small { display: block; margin-top: 3px; color: #778295; font-weight: 400; }

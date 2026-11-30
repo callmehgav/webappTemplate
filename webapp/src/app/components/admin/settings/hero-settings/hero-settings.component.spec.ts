@@ -37,12 +37,15 @@ describe('Hero style controls', () => {
     component.settings()!.heroBottomFontFamily = 'Georgia';
     component.settings()!.heroTopFontSize = 96;
     component.settings()!.heroBottomFontSize = 64;
+    component.settings()!.heroProductBackgroundColor = '#382015';
+    component.settings()!.heroProductBackgroundOpacity = 45;
     latest.galleryHeading = 'Gallery edited elsewhere';
     await component.saveHero();
     expect(api.put.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({
       heroTitle: 'New collection',
       heroTopText: 'Freshly brewed', heroBottomText: 'Just for you', heroTopFontFamily: 'Arial', heroBottomFontFamily: 'Georgia',
-      heroTopFontSize: 96, heroBottomFontSize: 64, galleryHeading: 'Gallery edited elsewhere'
+      heroTopFontSize: 96, heroBottomFontSize: 64, galleryHeading: 'Gallery edited elsewhere',
+      heroProductBackgroundColor: '#382015', heroProductBackgroundOpacity: 45
     }));
   });
 

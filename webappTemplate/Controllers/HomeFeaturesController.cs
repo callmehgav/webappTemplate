@@ -34,6 +34,11 @@ namespace webappTemplate.Controllers
         {
             if (request.HeroStyle is not null && request.HeroStyle is not ("logo-only" or "content" or "product"))
                 return BadRequest(new { message = "Choose a valid hero style." });
+            if (request.HeroProductBackgroundColor is { Length: > 0 } backgroundColor &&
+                !System.Text.RegularExpressions.Regex.IsMatch(backgroundColor, "^#[0-9a-fA-F]{6}$"))
+                return BadRequest(new { message = "Use a six-digit hex color for the product background." });
+            if (request.HeroProductBackgroundOpacity is < 0 or > 100)
+                return BadRequest(new { message = "Use a product background opacity between 0% and 100%." });
             if (request.HeroStyle is "content" or "product" &&
                 (request.HeroTopText is not null || request.HeroBottomText is not null
                     ? string.IsNullOrWhiteSpace(request.HeroTopText) && string.IsNullOrWhiteSpace(request.HeroBottomText)
@@ -77,6 +82,8 @@ namespace webappTemplate.Controllers
             settings.HeroTopFontSize = request.HeroTopFontSize ?? settings.HeroTopFontSize;
             settings.HeroBottomFontSize = request.HeroBottomFontSize ?? settings.HeroBottomFontSize;
             settings.HeroProductAlt = Limit(request.HeroProductAlt?.Trim() ?? settings.HeroProductAlt, 250);
+            settings.HeroProductBackgroundColor = request.HeroProductBackgroundColor?.ToLowerInvariant() ?? settings.HeroProductBackgroundColor;
+            settings.HeroProductBackgroundOpacity = request.HeroProductBackgroundOpacity ?? settings.HeroProductBackgroundOpacity;
             settings.HeroEyebrow = Limit(request.HeroEyebrow?.Trim() ?? settings.HeroEyebrow, 150);
             settings.HeroTitle = Limit(request.HeroTitle?.Trim() ?? settings.HeroTitle, 250);
             settings.HeroDescription = Limit(request.HeroDescription?.Trim() ?? settings.HeroDescription, 1000);
@@ -132,6 +139,8 @@ namespace webappTemplate.Controllers
         {
             settings.HeroStyle,
             settings.HeroProductAlt,
+            settings.HeroProductBackgroundColor,
+            settings.HeroProductBackgroundOpacity,
             settings.HeroEyebrow,
             settings.HeroTitle,
             settings.HeroTopText,
@@ -231,7 +240,9 @@ namespace webappTemplate.Controllers
         int? HeroTopFontSize = null,
         int? HeroBottomFontSize = null,
         bool? ContactEnabled = null,
-        bool? SocialEnabled = null);
+        bool? SocialEnabled = null,
+        string? HeroProductBackgroundColor = null,
+        int? HeroProductBackgroundOpacity = null);
 
     public sealed record HeroButton(string? Label, string? Destination);
 
