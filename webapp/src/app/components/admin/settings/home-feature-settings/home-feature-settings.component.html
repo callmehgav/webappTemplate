@@ -79,6 +79,22 @@
             <label>Longitude<input type="number" [(ngModel)]="location.longitude" min="-180" max="180" step="0.000001" /></label>
           </div>
           <app-location-picker [latitude]="location.latitude" [longitude]="location.longitude" [resetVersion]="mapResetVersion()" (coordinates)="location.latitude = $event.latitude; location.longitude = $event.longitude"></app-location-picker>
+          <label class="location-hours-toggle"><input type="checkbox" [ngModel]="!!location.hours?.length" (ngModelChange)="toggleLocationHours(location, $event)" />Show hours for this location</label>
+          @if (location.hours?.length) {
+            <div class="location-hours-editor">
+              <h4>Location hours</h4>
+              <small>Set this location’s local opening and closing times. These hours are separate from calendar booking availability.</small>
+              @for (hours of location.hours; track hours.dayOfWeek) {
+                <div class="location-hours-row">
+                  <strong>{{ dayNames[hours.dayOfWeek] }}</strong>
+                  <label><input type="checkbox" [(ngModel)]="hours.isClosed" />Closed</label>
+                  <input type="time" [(ngModel)]="hours.start" [disabled]="hours.isClosed" [attr.aria-label]="(location.name || 'Location ' + (index + 1)) + ' ' + dayNames[hours.dayOfWeek] + ' opening time'" />
+                  <span>to</span>
+                  <input type="time" [(ngModel)]="hours.end" [disabled]="hours.isClosed" [attr.aria-label]="(location.name || 'Location ' + (index + 1)) + ' ' + dayNames[hours.dayOfWeek] + ' closing time'" />
+                </div>
+              }
+            </div>
+          }
           <button type="button" class="secondary" (click)="removeLocation(index)">Remove location</button>
         </div>
       }

@@ -5,7 +5,7 @@ import { ConfirmationService } from '../../../../services/confirmation.service';
 import { FormsModule } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
 import { AdminApiService } from '../../../../services/admin-api.service';
-import { HomeFeatureSettings, PublicApiService } from '../../../../services/public-api.service';
+import { HomeFeatureSettings, MapLocation, PublicApiService } from '../../../../services/public-api.service';
 import { ContentSettingsComponent } from '../content-settings/content-settings.component';
 import { ToastService } from '../../../../services/toast.service';
 
@@ -25,6 +25,7 @@ export class HomeFeatureSettingsComponent implements OnInit, OnDestroy {
   readonly saving = signal(false);
   readonly savingEverything = signal(false);
   readonly mapResetVersion = signal(0);
+  readonly dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   readonly aboutImage = signal<AdminMediaItem | null>(null);
   readonly contactImage = signal<AdminMediaItem | null>(null);
   readonly aboutFile = signal<File | null>(null);
@@ -96,6 +97,12 @@ export class HomeFeatureSettingsComponent implements OnInit, OnDestroy {
 
   addLocation(): void {
     this.settings.update(value => value ? { ...value, locations: [...value.locations, { name: '', address: '', latitude: 0, longitude: 0 }] } : value);
+  }
+
+  toggleLocationHours(location: MapLocation, enabled: boolean): void {
+    location.hours = enabled ? this.dayNames.map((_, dayOfWeek) => ({
+      dayOfWeek, start: '09:00', end: '17:00', isClosed: dayOfWeek === 0 || dayOfWeek === 6
+    })) : [];
   }
 
   resetLocations(): void {

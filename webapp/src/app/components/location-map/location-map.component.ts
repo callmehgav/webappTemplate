@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest } from 'rxjs';
 import * as L from 'leaflet';
-import { HomeFeatureSettings, PublicApiService, PublicMediaItem } from '../../services/public-api.service';
+import { HomeFeatureSettings, MapLocation, PublicApiService, PublicMediaItem } from '../../services/public-api.service';
 
 @Component({
   selector: 'app-location-map',
@@ -23,6 +23,7 @@ import { HomeFeatureSettings, PublicApiService, PublicMediaItem } from '../../se
 })
 export class LocationMapComponent implements OnInit, OnDestroy {
   readonly settings = signal<HomeFeatureSettings | null>(null);
+  readonly dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   private map?: L.Map;
   private markers?: L.LayerGroup;
@@ -105,8 +106,12 @@ export class LocationMapComponent implements OnInit, OnDestroy {
     });
   }
 
-  locations(settings: HomeFeatureSettings) {
+  locations(settings: HomeFeatureSettings): MapLocation[] {
     return settings.locations?.length ? settings.locations : [{ name: settings.locationName, address: settings.locationAddress, latitude: settings.latitude, longitude: settings.longitude }];
+  }
+  formatTime(time: string): string {
+    const [hour, minute] = time.split(':').map(Number);
+    return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
   }
   directions(location: { latitude: number; longitude: number }): string {
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location.latitude + ',' + location.longitude);

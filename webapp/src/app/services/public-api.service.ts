@@ -96,7 +96,10 @@ export interface PublicContactSettings {
   phone: string;
 }
 
-export interface MapLocation { name: string; address: string; latitude: number; longitude: number; }
+export interface MapLocation {
+  name: string; address: string; latitude: number; longitude: number;
+  hours?: import('./schedule-api.service').BusinessHours[] | null;
+}
 
 export interface HomeFeatureSettings {
   heroTopText: string;

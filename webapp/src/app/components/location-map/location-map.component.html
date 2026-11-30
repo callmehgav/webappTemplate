@@ -12,6 +12,16 @@
                 <div class="location-details">
                   <h3>{{ location.name || 'Location ' + (index + 1) }}</h3>
                   @if (location.address) { <p>{{ location.address }}</p> }
+                  @if (location.hours?.length) {
+                    <div class="location-hours">
+                      <h4>Hours</h4>
+                      <dl>
+                        @for (hours of location.hours; track hours.dayOfWeek) {
+                          <div><dt>{{ dayNames[hours.dayOfWeek] }}</dt><dd>{{ hours.isClosed ? 'Closed' : formatTime(hours.start) + ' – ' + formatTime(hours.end) }}</dd></div>
+                        }
+                      </dl>
+                    </div>
+                  }
                   <div class="location-actions">
                     <button type="button" (click)="focusLocation(location)">View on map</button>
                     <a [href]="directions(location)" [attr.aria-label]="'Directions to ' + (location.name || 'location ' + (index + 1))" target="_blank" rel="noopener noreferrer">Directions <span aria-hidden="true">↗</span></a>

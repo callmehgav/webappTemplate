@@ -73,6 +73,8 @@ namespace webappTemplate.Controllers
 
             if (request.Locations is { Count: > 20 } || request.Locations?.Any(l => !double.IsFinite(l.Latitude) || !double.IsFinite(l.Longitude) || l.Latitude is < -90 or > 90 || l.Longitude is < -180 or > 180) == true)
                 return BadRequest(new { message = "Use up to 20 locations with valid coordinates." });
+            if (request.Locations?.Any(location => !ValidLocationHours(location.Hours)) == true)
+                return BadRequest(new { message = "Set all seven days for location hours, with valid opening and closing times. Closing must be after opening; mark closed days as Closed." });
             var settings = await GetOrCreateSettingsAsync(cancellationToken);
             settings.HeroStyle = request.HeroStyle ?? settings.HeroStyle;
             settings.HeroTopText = request.HeroTopText?.Trim() ?? settings.HeroTopText;
@@ -105,7 +107,8 @@ namespace webappTemplate.Controllers
             settings.SocialEyebrow = Limit(request.SocialEyebrow?.Trim() ?? settings.SocialEyebrow, 1000);
             settings.SocialHeading = Limit(request.SocialHeading?.Trim() ?? settings.SocialHeading, 1000);
             if (request.Locations is not null)
-                settings.LocationsJson = JsonSerializer.Serialize(request.Locations.Select(l => new HomeMapLocation(Limit(l.Name?.Trim() ?? "", 150), Limit(l.Address?.Trim() ?? "", 500), l.Latitude, l.Longitude)));
+                settings.LocationsJson = JsonSerializer.Serialize(request.Locations.Select(l => new HomeMapLocation(Limit(l.Name?.Trim() ?? "", 150), Limit(l.Address?.Trim() ?? "", 500), l.Latitude, l.Longitude,
+                    l.Hours?.OrderBy(hours => hours.DayOfWeek).ToList() ?? [])));
             settings.YouTubeEnabled = request.YouTubeEnabled;
             settings.YouTubeUrl = Limit(youtubeUrl, 500);
             settings.YouTubeHeading = Limit(Clean(request.YouTubeHeading, "Latest on YouTube"), 150);
@@ -180,6 +183,18 @@ namespace webappTemplate.Controllers
             Locations = JsonSerializer.Deserialize<List<HomeMapLocation>>(settings.LocationsJson)
         };
 
+        private static bool ValidLocationHours(List<BusinessHours>? hours)
+        {
+            if (hours is null || hours.Count == 0) return true;
+            if (hours.Count != 7 || hours.Any(day => day is null || day.DayOfWeek is < 0 or > 6) ||
+                hours.Select(day => day.DayOfWeek).Distinct().Count() != 7) return false;
+            return hours.All(day => day.IsClosed ||
+                (TimeOnly.TryParseExact(day.Start, "HH:mm", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var start) &&
+                 TimeOnly.TryParseExact(day.End, "HH:mm", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var end) && start < end));
+        }
+
         private static bool IsValidYouTubeUrl(string value)
         {
             if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
@@ -246,5 +261,5 @@ namespace webappTemplate.Controllers
 
     public sealed record HeroButton(string? Label, string? Destination);
 
-    public sealed record HomeMapLocation(string? Name, string? Address, double Latitude, double Longitude);
+    public sealed record HomeMapLocation(string? Name, string? Address, double Latitude, double Longitude, List<BusinessHours>? Hours = null);
 }

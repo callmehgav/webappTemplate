@@ -27,3 +27,8 @@ app-location-map .brand-map-pin-fallback { display: grid; place-items: center; c
 app-location-map .map-shell .leaflet-control-zoom { overflow: hidden; border: 1px solid rgba(255,255,255,.8); border-radius: 12px; box-shadow: 0 8px 24px rgba(30,42,58,.18); }
 app-location-map .map-shell .leaflet-control-zoom a { border: 0; background: rgba(255,255,255,.9); color: #172033; }
 @media (max-width: 760px) { app-location-map .map-card { grid-template-columns: 1fr; } app-location-map .map-shell { height: 340px; } }
+app-location-map .location-hours { margin: 16px 0; color: #080b10; }
+app-location-map .location-hours h4 { margin: 0 0 8px; font-size: 1rem; }
+app-location-map .location-hours dl { display: grid; gap: 5px; margin: 0; max-width: 320px; font-size: .85rem; }
+app-location-map .location-hours dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+app-location-map .location-hours dd { margin: 0; font-variant-numeric: tabular-nums; }
