@@ -1,6 +1,7 @@
 .login-slide-panel {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 7px;
   width: max-content;
   padding: 8px;
@@ -21,6 +22,8 @@
     transform: none;
   }
 }
+.login-fields { display: flex; align-items: center; gap: 7px; }
+.login-error { max-width: 390px; margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff1f2; color: #a61b29; font-size: .82rem; line-height: 1.5; }
 
 .login-slide-panel input {
   width: 130px;
@@ -30,7 +33,7 @@
   border-radius: 999px;
   outline: none;
   background: var(--glass-light);
-  color: #fff;
+  color: var(--text);
   font-size: 0.82rem;
 }
 
@@ -50,6 +53,7 @@
 }
 
 @media (max-width: 580px) {
+  .login-fields { align-items: stretch; flex-direction: column; }
   .login-slide-panel { align-items: stretch; flex-direction: column; border-radius: 20px; }
   .login-slide-panel input { width: min(260px, calc(100vw - 48px)); }
 }

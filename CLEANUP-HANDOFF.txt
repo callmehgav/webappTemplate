@@ -1,0 +1,7 @@
+
+Follow-up — deployed administrator credential recovery:
+- User confirmed Railway custom Start Command is blank and the volume was restored from the local database. The persisted local AdminUsers password hash explains why local credentials worked and Railway variables did not change the existing password. Docker entry point does not load launchSettings.json.
+- Added opt-in ADMIN_RESET_PASSWORD=true startup recovery. Uses ADMIN_USERNAME to select the account and ADMIN_PASSWORD to update its hash. Normal startup continues preserving existing passwords. Matching credentials are not unnecessarily rewritten. No account IDs or site content are changed.
+- Updated DEPLOYMENT.md with startup-command and password recovery steps. Deploy this code, set intended credentials plus ADMIN_RESET_PASSWORD=true, deploy, verify login, then remove the reset flag and deploy again.
+- Isolated in-memory SQLite checks passed: ordinary startup preserves password, explicit reset applies new password and rejects old one, account/content unchanged, repeat startup does not rewrite matching hash, flag removal protects it, and missing credentials leave it unchanged. Temporary verification source removed.
+- No local/deployed account changed, no volume deleted, no push/deployment or app server start performed. Local login UI diagnostic changes from the prior turn remain compiled but not deployed.

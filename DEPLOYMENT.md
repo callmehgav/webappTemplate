@@ -19,6 +19,31 @@ its own Railway or custom domain without rebuilding domain-specific URLs.
 5. Set `PORT=8080` and use target port `8080` for public networking.
 6. Deploy. Database migrations and initial seeding run when the application starts.
 
+## Administrator login recovery
+
+The Dockerfile starts `dotnet webappTemplate.dll`, which does not read
+`Properties/launchSettings.json`. Leave Railway's custom Start Command blank
+to use this entry point. If another deployment uses `dotnet run`, add
+`--no-launch-profile` so launch profile variables do not override Railway's
+environment variables.
+
+Administrator passwords are stored as hashes in the persistent SQLite database.
+The environment variables normally create missing accounts only. Credentials
+that originally came from a launch profile can therefore remain valid even
+after the deployed environment variables change.
+
+To reset the password for the account matching `ADMIN_USERNAME`:
+
+1. Deploy code containing the `ADMIN_RESET_PASSWORD` recovery option.
+2. Set the intended `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the correct Railway
+   service/environment, set `ADMIN_RESET_PASSWORD=true`, and deploy the changes.
+3. Confirm login works, then remove `ADMIN_RESET_PASSWORD` and deploy that change.
+
+Recovery updates only the matching administrator's password hash and update
+timestamp. It preserves the account ID, all other accounts, and site content.
+If the username does not exist, normal seeding creates it. Never delete the
+database or persistent volume to reset a password.
+
 ## Custom domain
 
 Add `nexustemplate.gavs-nexus.com` in the Railway service's Settings → Public

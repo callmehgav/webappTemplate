@@ -37,7 +37,7 @@ export class AdminAuthService {
     return this.http.post<LoginResponse>(
       `${environment.apiUrl}/admin/login`,
       { username, password },
-      { withCredentials: true }
+      { withCredentials: true, timeout: 30000 }
     ).pipe(
       tap(response => {
         this.usernameState.set(response.username);

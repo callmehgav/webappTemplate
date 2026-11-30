@@ -1,5 +1,8 @@
 <form class="login-slide-panel open" (ngSubmit)="login()">
+  <div class="login-fields">
   <input type="text" placeholder="Username" name="username" autocomplete="username" [(ngModel)]="username" />
   <input type="password" placeholder="Password" name="password" autocomplete="current-password" [(ngModel)]="password" />
-  <button class="login-button" type="submit" [disabled]="isSubmitting">Login</button>
+  <button class="login-button" type="submit" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Signing in…' : 'Login' }}</button>
+  </div>
+  @if (errorMessage()) { <p class="login-error" role="alert">{{ errorMessage() }}</p> }
 </form>

@@ -61,15 +61,34 @@ namespace webappTemplate.Data
             var normalizedUsername =
                 NormalizeUsername(username);
 
-            // Never overwrite an existing administrator or password.
-            var administratorExists =
-                await database.AdminUsers.AnyAsync(
+            // Preserve existing passwords unless recovery is explicitly requested.
+            var existingAdministrator =
+                await database.AdminUsers.SingleOrDefaultAsync(
                     existing =>
                         existing.NormalizedUsername ==
                         normalizedUsername);
 
-            if (administratorExists)
+            if (existingAdministrator is not null)
             {
+                var resetRequested = bool.TryParse(
+                    Environment.GetEnvironmentVariable("ADMIN_RESET_PASSWORD"),
+                    out var resetPassword) && resetPassword;
+                if (resetRequested)
+                {
+                    var verification = passwordHasher.VerifyHashedPassword(
+                        existingAdministrator, existingAdministrator.PasswordHash, password);
+                    if (verification != PasswordVerificationResult.Success)
+                    {
+                        existingAdministrator.PasswordHash = passwordHasher.HashPassword(existingAdministrator, password);
+                        existingAdministrator.UpdatedUtc = DateTimeOffset.UtcNow;
+                        await database.SaveChangesAsync();
+                        logger.LogWarning("Administrator password reset from configured environment credentials. Remove ADMIN_RESET_PASSWORD after recovery.");
+                    }
+                    else
+                    {
+                        logger.LogInformation("Administrator password already matches the configured environment credentials. Remove ADMIN_RESET_PASSWORD after recovery.");
+                    }
+                }
                 return;
             }
 
