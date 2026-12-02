@@ -110,5 +110,10 @@
   .editorial-copy-inner { position: static; gap: 22px; transform: none; }
   .editorial-logo { width: 88px; height: 64px; }
   .editorial-title { max-width: 14ch; font-size: clamp(2.8rem, 9cqw, 4rem); }
-  .editorial-visual { aspect-ratio: 4 / 5; max-height: none; }
+  .editorial-visual { order: -1; aspect-ratio: 4 / 5; max-height: none; }
+}
+@container (max-width: 760px) {
+  .editorial-copy-inner { align-items: center; text-align: center; }
+  .editorial-intro, .editorial-footer { justify-items: center; }
+  .editorial-logo { object-position: center; }
 }

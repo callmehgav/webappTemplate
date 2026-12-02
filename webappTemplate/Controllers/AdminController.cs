@@ -121,8 +121,7 @@ namespace webappTemplate.Controllers
             await _database.SaveChangesAsync(
                 cancellationToken);
 
-            // Only the administrator ID and display username are stored
-            // as claims inside the encrypted authentication cookie.
+            // Permissions are stored inside the encrypted authentication cookie.
             var claims = new[]
             {
                 new Claim(
@@ -131,7 +130,8 @@ namespace webappTemplate.Controllers
 
                 new Claim(
                     ClaimTypes.Name,
-                    administrator.Username)
+                    administrator.Username),
+                new Claim(ReadOnlyAdminFilter.ClaimType, administrator.IsReadOnly ? "true" : "false")
             };
 
             var identity =
@@ -165,7 +165,8 @@ namespace webappTemplate.Controllers
                 new
                 {
                     success = true,
-                    username = administrator.Username
+                    username = administrator.Username,
+                    isReadOnly = administrator.IsReadOnly
                 });
         }
 
@@ -181,7 +182,8 @@ namespace webappTemplate.Controllers
                 new
                 {
                     authenticated = true,
-                    username = User.Identity?.Name
+                    username = User.Identity?.Name,
+                    isReadOnly = User.HasClaim(ReadOnlyAdminFilter.ClaimType, "true")
                 });
         }
         /// <summary>

@@ -40,7 +40,13 @@ export interface ScheduleEvent {
   endsAt: string;
   isAllDay: boolean;
   isBlocked: boolean;
+  hideEvent?: boolean;
   notes?: string | null;
+}
+
+export interface BusyInterval {
+  startsAt: string;
+  endsAt: string;
 }
 
 export interface BookingRequest {
@@ -78,6 +84,11 @@ export class ScheduleApiService {
 
   submitRequest(request: BookingRequest): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(this.url('/schedule/requests'), request);
+  }
+
+  getAvailability(from: Date, to: Date): Observable<BusyInterval[]> {
+    const params = new HttpParams().set('from', from.toISOString()).set('to', to.toISOString());
+    return this.http.get<BusyInterval[]>(this.url('/schedule/availability'), { params });
   }
 
   private url(path: string): string {

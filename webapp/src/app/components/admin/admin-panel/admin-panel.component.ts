@@ -11,6 +11,7 @@ import { HomeFeatureSettingsComponent } from '../settings/home-feature-settings/
 import { ServicesSettingsComponent } from '../settings/services-settings/services-settings.component';
 import { MenuSettingsComponent } from '../settings/menu-settings/menu-settings.component';
 import { HeaderSettingsComponent } from '../settings/header-settings/header-settings.component';
+import { ViewOnlyAdminDirective } from '../view-only-admin.directive';
 type AdminSectionId = 'insights' | 'schedule' | 'branding' | 'header' | 'gallery' | 'services' | 'home-features' | 'social-links' | 'email' | 'menu';
 
 interface AdminSection {
@@ -22,7 +23,7 @@ interface AdminSection {
 
 @Component({
   selector: 'app-admin-panel',
-  imports: [NgComponentOutlet],
+  imports: [NgComponentOutlet, ViewOnlyAdminDirective],
   templateUrl: './admin-panel.component.html',
   styleUrls: ['./admin-panel.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -31,6 +32,7 @@ export class AdminPanelComponent {
   @Output() closed = new EventEmitter<void>();
 
   readonly username = this.adminAuth.username;
+  readonly isReadOnly = this.adminAuth.isReadOnly;
 
   readonly sections: readonly AdminSection[] = [
     {

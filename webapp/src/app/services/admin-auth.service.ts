@@ -8,11 +8,13 @@ import { AdminApiService } from './admin-api.service';
 interface LoginResponse {
   success: boolean;
   username: string;
+  isReadOnly: boolean;
 }
 
 interface SessionResponse {
   authenticated: boolean;
   username: string;
+  isReadOnly: boolean;
 }
 
 interface LogoutResponse {
@@ -24,6 +26,8 @@ interface LogoutResponse {
 })
 export class AdminAuthService {
   private readonly usernameState = signal<string | null>(null);
+  private readonly readOnlyState = signal(false);
+  readonly isReadOnly = this.readOnlyState.asReadonly();
 
   readonly username = this.usernameState.asReadonly();
   readonly isLoggedIn = computed(() => this.usernameState() !== null);
@@ -41,6 +45,7 @@ export class AdminAuthService {
     ).pipe(
       tap(response => {
         this.usernameState.set(response.username);
+        this.readOnlyState.set(response.isReadOnly === true);
       }),
       map(() => undefined)
     );
@@ -51,10 +56,14 @@ export class AdminAuthService {
       `${environment.apiUrl}/admin/session`,
       { withCredentials: true }
     ).pipe(
-      tap(response => this.usernameState.set(response.username)),
+      tap(response => {
+        this.usernameState.set(response.username);
+        this.readOnlyState.set(response.isReadOnly === true);
+      }),
       map(() => true),
       catchError(() => {
         this.usernameState.set(null);
+        this.readOnlyState.set(false);
         return of(false);
       })
     );
@@ -65,6 +74,7 @@ export class AdminAuthService {
       map(() => undefined),
       finalize(() => {
         this.usernameState.set(null);
+        this.readOnlyState.set(false);
       })
     );
   }

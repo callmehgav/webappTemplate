@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { ScheduleEvent } from '../../services/schedule-api.service';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { BusinessHours, ScheduleEvent } from '../../services/schedule-api.service';
 
 interface CalendarDay {
   date: Date;
   key: string;
   inMonth: boolean;
   isPast: boolean;
+  closure: string;
 }
 
 interface EventSegment {
@@ -25,7 +27,7 @@ interface CalendarWeek {
 
 @Component({
   selector: 'app-calendar',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -33,6 +35,11 @@ interface CalendarWeek {
 export class CalendarComponent {
   readonly events = input<ScheduleEvent[]>([]);
   readonly editable = input(false);
+  readonly businessHours = input<BusinessHours[]>([]);
+  readonly detailEvent = signal<ScheduleEvent | null>(null);
+  private readonly eventDialog = viewChild<ElementRef<HTMLDialogElement>>('eventDialog');
+  readonly visibleEvents = computed(() => this.events().filter(event =>
+    this.editable() || !event.hideEvent || this.isClosure(event)));
   readonly eventSelected = output<ScheduleEvent>();
   readonly dateSelected = output<Date>();
 
@@ -62,7 +69,8 @@ export class CalendarComponent {
           date,
           key: this.key(date),
           inMonth: date.getMonth() === month.getMonth(),
-          isPast: date < this.today
+          isPast: date < this.today,
+          closure: this.closureForDate(date)
         };
       });
       const segments = this.createSegments(days[0].date, days[6].date);
@@ -88,7 +96,31 @@ export class CalendarComponent {
 
   selectEvent(event: ScheduleEvent, domEvent: Event): void {
     domEvent.stopPropagation();
-    if (this.editable()) this.eventSelected.emit(event);
+    this.eventSelected.emit(event);
+    if (!this.editable()) {
+      this.detailEvent.set(event);
+      this.eventDialog()?.nativeElement.showModal();
+    }
+  }
+
+  closeDetails(): void {
+    this.eventDialog()?.nativeElement.close();
+    this.detailEvent.set(null);
+  }
+
+  private isClosure(event: ScheduleEvent): boolean {
+    return ['closed', 'holiday'].includes(event.eventType.toLowerCase());
+  }
+
+  private closureForDate(date: Date): string {
+    const closure = this.visibleEvents().find(event => this.isClosure(event)
+      && this.eventStart(event) < this.nextDay(date) && this.eventEnd(event) > date);
+    if (closure) return closure.eventType.toLowerCase() === 'holiday' ? 'Holiday' : 'Closed';
+    return this.businessHours().some(hours => hours.dayOfWeek === date.getDay() && hours.isClosed) ? 'Closed' : '';
+  }
+
+  private nextDay(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
   }
 
   eventLabel(event: ScheduleEvent): string {
@@ -99,7 +131,7 @@ export class CalendarComponent {
 
   private createSegments(weekStart: Date, weekEnd: Date): EventSegment[] {
     const occupied: boolean[][] = [];
-    return this.events()
+    return this.visibleEvents()
       .filter(event => this.eventEnd(event) >= weekStart && this.eventStart(event) <= this.endOfDay(weekEnd))
       .sort((a, b) => this.eventStart(a).getTime() - this.eventStart(b).getTime())
       .map(event => {
@@ -129,7 +161,8 @@ export class CalendarComponent {
   }
 
   private eventEnd(event: ScheduleEvent): Date {
-    return new Date(event.endsAt);
+    // An event ending at midnight does not occupy the following date.
+    return new Date(new Date(event.endsAt).getTime() - 1);
   }
 
   private startOfDay(value: Date): Date {

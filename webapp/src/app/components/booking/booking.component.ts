@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { CalendarComponent } from '../calendar/calendar.component';
 import {
   BookingRequest,
+  BusyInterval,
   ScheduleApiService,
   ScheduleEvent,
   ScheduleSettings
@@ -22,6 +23,7 @@ export class BookingComponent implements OnInit {
   readonly todayKey = this.dateKey(new Date());
   readonly settings = signal<ScheduleSettings | null>(null);
   readonly events = signal<ScheduleEvent[]>([]);
+  readonly busyIntervals = signal<BusyInterval[]>([]);
   readonly loading = signal(true);
   readonly submitting = signal(false);
   readonly selectedDate = signal(new Date());
@@ -45,6 +47,10 @@ export class BookingComponent implements OnInit {
     if (!settings) return [];
     const hours = settings.businessHours.find(item => item.dayOfWeek === date.getDay());
     if (!hours || hours.isClosed) return [];
+    const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const nextDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+    if (this.events().some(event => ['closed', 'holiday'].includes(event.eventType.toLowerCase())
+      && new Date(event.startsAt) < nextDay && new Date(event.endsAt) > dayStart)) return [];
 
     const slots: { value: string; label: string; conflict: boolean }[] = [];
     const [startHour, startMinute] = hours.start.split(':').map(Number);
@@ -71,13 +77,17 @@ export class BookingComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    const from = new Date(new Date().setMonth(new Date().getMonth() - 3));
+    const to = new Date(new Date().setFullYear(new Date().getFullYear() + 1));
     forkJoin({
       settings: this.api.getSettings(),
-      events: this.api.getEvents(new Date(new Date().setMonth(new Date().getMonth() - 3)), new Date(new Date().setFullYear(new Date().getFullYear() + 1)))
+      events: this.api.getEvents(from, to),
+      availability: this.api.getAvailability(from, to)
     }).subscribe({
       next: result => {
         this.settings.set(result.settings);
         this.events.set(result.events);
+        this.busyIntervals.set(result.availability);
         this.loading.set(false);
       },
       error: () => {
@@ -152,7 +162,7 @@ export class BookingComponent implements OnInit {
   private hasConflict(start: Date, settings: ScheduleSettings): boolean {
     const end = new Date(start.getTime() + settings.slotMinutes * 60000);
     const buffer = settings.bufferMinutes * 60000;
-    return this.events().some(event => {
+    return this.busyIntervals().some(event => {
       const eventStart = new Date(event.startsAt).getTime();
       const eventEnd = new Date(event.endsAt).getTime();
       return start.getTime() < eventEnd + buffer && end.getTime() + buffer > eventStart;

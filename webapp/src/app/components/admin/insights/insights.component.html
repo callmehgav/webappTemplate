@@ -6,6 +6,7 @@
     </div>
 
     <button
+      data-view-only-allowed
       type="button"
       class="refresh-button"
       [disabled]="isLoading()"
@@ -22,7 +23,7 @@
     <div class="status-message error-message" role="alert">
       <p>{{ errorMessage() }}</p>
 
-      <button type="button" (click)="loadInsights()">
+      <button data-view-only-allowed type="button" (click)="loadInsights()">
         Try again
       </button>
     </div>

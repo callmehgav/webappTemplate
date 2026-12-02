@@ -21,6 +21,7 @@ interface EventEditor {
   startsAt: string;
   endsAt: string;
   isAllDay: boolean;
+  hideEvent: boolean;
   notes: string;
 }
 
@@ -99,6 +100,7 @@ export class ScheduleSettingsComponent implements OnInit {
       startsAt: event.isAllDay ? this.localDate(event.startsAt) : this.localDateTime(event.startsAt),
       endsAt: event.isAllDay ? this.localDate(event.endsAt) : this.localDateTime(event.endsAt),
       isAllDay: event.isAllDay,
+      hideEvent: event.hideEvent ?? false,
       notes: event.notes || ''
     };
   }
@@ -122,7 +124,8 @@ export class ScheduleSettingsComponent implements OnInit {
   }
 
   eventTypeChanged(value: string): void {
-    if (value.toLowerCase() !== 'closed') return;
+    if (!this.alwaysVisible(value)) return;
+    this.editor.hideEvent = false;
     this.editor.label = '';
     this.editor.color = '#64748b';
     if (!this.editor.isAllDay) {
@@ -132,7 +135,7 @@ export class ScheduleSettingsComponent implements OnInit {
   }
 
   allDayChanged(isAllDay: boolean): void {
-    if (this.editor.eventType.toLowerCase() === 'closed' && !isAllDay) {
+    if (this.alwaysVisible(this.editor.eventType) && !isAllDay) {
       this.editor.isAllDay = true;
       return;
     }
@@ -142,6 +145,10 @@ export class ScheduleSettingsComponent implements OnInit {
   labelChanged(name: string, labels: CalendarLabel[]): void {
     const label = labels.find(item => item.name === name);
     if (label) this.editor.color = label.color;
+  }
+
+  alwaysVisible(eventType: string): boolean {
+    return ['closed', 'holiday'].includes(eventType.toLowerCase());
   }
 
   saveEvent(): void {
@@ -250,6 +257,7 @@ export class ScheduleSettingsComponent implements OnInit {
       startsAt: this.localDateTime(start),
       endsAt: this.localDateTime(end),
       isAllDay: false,
+      hideEvent: false,
       notes: ''
     };
   }

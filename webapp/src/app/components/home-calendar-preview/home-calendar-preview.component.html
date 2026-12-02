@@ -7,7 +7,7 @@
       <a routerLink="/book">Check availability <span aria-hidden="true">→</span></a>
     </div>
     <div class="calendar-shell">
-      <app-calendar [events]="events()"></app-calendar>
+      <app-calendar [events]="events()" [businessHours]="businessHours()"></app-calendar>
     </div>
   </section>
 }

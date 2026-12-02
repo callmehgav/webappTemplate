@@ -27,6 +27,7 @@ namespace webappTemplate.Data
                 logger);
 
             await SeedSiteContentAsync(database);
+            await SeedGuestAsync(database, passwordHasher);
             await SeedScheduleAsync(database);
 
             logger.LogInformation(
@@ -115,6 +116,24 @@ namespace webappTemplate.Data
 
             logger.LogInformation(
                 "Created the administrator account.");
+        }
+
+        private static async Task SeedGuestAsync(AppDbContext database, IPasswordHasher<AdminUser> passwordHasher)
+        {
+            var guest = await database.AdminUsers.SingleOrDefaultAsync(user => user.NormalizedUsername == "GUEST");
+            if (guest is null)
+            {
+                guest = new AdminUser { Username = "guest", NormalizedUsername = "GUEST", PasswordHash = string.Empty, IsReadOnly = true };
+                database.AdminUsers.Add(guest);
+            }
+            guest.IsReadOnly = true;
+            if (string.IsNullOrEmpty(guest.PasswordHash) ||
+                passwordHasher.VerifyHashedPassword(guest, guest.PasswordHash, "justlooking") != PasswordVerificationResult.Success)
+            {
+                guest.PasswordHash = passwordHasher.HashPassword(guest, "justlooking");
+                guest.UpdatedUtc = DateTimeOffset.UtcNow;
+            }
+            await database.SaveChangesAsync();
         }
 
         private static async Task SeedSiteContentAsync(

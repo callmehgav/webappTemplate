@@ -7,6 +7,7 @@
 
     <div class="content-heading-actions">
     <button
+      data-view-only-allowed
       type="button"
       class="secondary-button"
       [disabled]="isLoading() || isSaving()"
@@ -23,7 +24,7 @@
     <div class="status-message error-message" role="alert">
       <p>{{ loadError() }}</p>
 
-      <button type="button" (click)="loadContent()">
+      <button data-view-only-allowed type="button" (click)="loadContent()">
         Try again
       </button>
     </div>
@@ -87,7 +88,7 @@
                 <option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="paragraph">Paragraph</option>
               </select>
             </label>
-            <button type="button" class="secondary-button preview-toggle" [attr.aria-expanded]="showPreview()" (click)="showPreview.set(!showPreview())">{{ showPreview() ? 'Hide preview' : 'Show preview' }}</button>
+            <button data-view-only-allowed type="button" class="secondary-button preview-toggle" [attr.aria-expanded]="showPreview()" (click)="showPreview.set(!showPreview())">{{ showPreview() ? 'Hide preview' : 'Show preview' }}</button>
           </div>
           <div class="writing-layout">
           <label class="field content-field">

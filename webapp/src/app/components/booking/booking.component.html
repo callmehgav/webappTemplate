@@ -10,7 +10,7 @@
     <p class="state-message">Loading schedule…</p>
   } @else if (settings(); as config) {
     @if (config.calendarEnabled) {
-      <app-calendar [events]="events()" (dateSelected)="chooseDate($event)"></app-calendar>
+      <app-calendar [events]="events()" [businessHours]="config.businessHours" (dateSelected)="chooseDate($event)"></app-calendar>
 
       <div class="legend" aria-label="Calendar legend">
         @for (label of config.labels; track label.name) {

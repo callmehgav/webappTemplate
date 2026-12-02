@@ -11,6 +11,7 @@ namespace webappTemplate.Data.Models
         public DateTime EndsAt { get; set; }
         public bool IsAllDay { get; set; }
         public bool IsBlocked { get; set; }
+        public bool HideEvent { get; set; }
         public string? Notes { get; set; }
         public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset UpdatedUtc { get; set; } = DateTimeOffset.UtcNow;

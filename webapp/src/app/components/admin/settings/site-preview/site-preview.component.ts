@@ -17,9 +17,9 @@ import { catchError, map, of, switchMap, tap } from 'rxjs';
     <section class="preview-panel" [attr.aria-label]="section() === 'about' ? 'Live About section preview' : 'Live header and hero preview'">
       <div class="preview-heading"><div><h3>Live page preview</h3><p>{{ section() === 'about' ? 'About section at the selected screen size. Changes appear here before you save.' : 'Header and hero together. Changes appear here before you save.' }}</p></div></div>
       <div class="preview-devices" role="group" aria-label="Preview screen size">
-        <button type="button" [class.selected]="selected().label === 'Current screen'" [attr.aria-pressed]="selected().label === 'Current screen'" (click)="selectCurrentScreen()">Current screen</button>
+        <button data-view-only-allowed type="button" [class.selected]="selected().label === 'Current screen'" [attr.aria-pressed]="selected().label === 'Current screen'" (click)="selectCurrentScreen()">Current screen</button>
         @for (device of devices; track device.label) {
-          <button type="button" [class.selected]="device === selected()" [attr.aria-pressed]="device === selected()" (click)="selected.set(device)">{{ device.label }}</button>
+          <button data-view-only-allowed type="button" [class.selected]="device === selected()" [attr.aria-pressed]="device === selected()" (click)="selected.set(device)">{{ device.label }}</button>
         }
         <span>{{ selected().width }} × {{ selected().height }} px</span>
       </div>

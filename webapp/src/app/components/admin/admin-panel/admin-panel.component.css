@@ -71,6 +71,7 @@
 }
 
 .admin-header-actions { display: flex; align-items: center; gap: 9px; }
+.view-only-notice { margin: 18px 0 0; padding: 14px 18px; border: 1px solid #bed4f3; border-radius: 12px; background: #eef5ff; color: #244770; font-size: .9rem; line-height: 1.5; }
 
 .logout-button,
 .close-button,

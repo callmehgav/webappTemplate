@@ -4,7 +4,7 @@ import { combineLatest } from 'rxjs';
 
 import { CalendarComponent } from '../calendar/calendar.component';
 import { PublicApiService } from '../../services/public-api.service';
-import { ScheduleApiService, ScheduleEvent } from '../../services/schedule-api.service';
+import { BusinessHours, ScheduleApiService, ScheduleEvent } from '../../services/schedule-api.service';
 
 @Component({
   selector: 'app-home-calendar-preview',
@@ -15,6 +15,7 @@ import { ScheduleApiService, ScheduleEvent } from '../../services/schedule-api.s
 })
 export class HomeCalendarPreviewComponent implements OnInit {
   readonly events = signal<ScheduleEvent[]>([]);
+  readonly businessHours = signal<BusinessHours[]>([]);
   readonly isEnabled = signal(false);
 
   constructor(
@@ -39,6 +40,7 @@ export class HomeCalendarPreviewComponent implements OnInit {
         this.sectionText.set({calendarEyebrow: home.calendarEyebrow,calendarHeading: home.calendarHeading,calendarDescription: home.calendarDescription});
         this.isEnabled.set(home.calendarPreviewEnabled && schedule.calendarEnabled);
         this.events.set(events);
+        this.businessHours.set(schedule.businessHours);
       }
     });
   }

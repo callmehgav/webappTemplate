@@ -46,11 +46,12 @@ namespace webappTemplate.Controllers
             var events = await _database.ScheduleEvents
                 .AsNoTracking()
                 .Where(item => item.EndsAt >= start && item.StartsAt <= end)
+                .Where(item => !item.HideEvent || item.EventType.ToLower() == "closed" || item.EventType.ToLower() == "holiday")
                 .OrderBy(item => item.StartsAt)
                 .Select(item => new
                 {
                     item.Id,
-                    title = item.IsBlocked ? "Unavailable" : "Scheduled",
+                    item.Title,
                     item.EventType,
                     item.Label,
                     item.Color,
@@ -62,6 +63,21 @@ namespace webappTemplate.Controllers
                 .ToListAsync(cancellationToken);
 
             return Ok(events);
+        }
+
+        [HttpGet("availability")]
+        public async Task<IActionResult> GetAvailability(
+            [FromQuery] DateTimeOffset? from,
+            [FromQuery] DateTimeOffset? to,
+            CancellationToken cancellationToken)
+        {
+            var start = (from ?? DateTimeOffset.UtcNow.AddMonths(-3)).UtcDateTime;
+            var end = (to ?? DateTimeOffset.UtcNow.AddMonths(12)).UtcDateTime;
+            // Busy intervals preserve booking conflicts without exposing hidden event details.
+            return Ok(await _database.ScheduleEvents.AsNoTracking()
+                .Where(item => item.EndsAt >= start && item.StartsAt <= end)
+                .Select(item => new { item.StartsAt, item.EndsAt })
+                .ToListAsync(cancellationToken));
         }
 
         [HttpPost("requests")]
@@ -253,14 +269,16 @@ namespace webappTemplate.Controllers
             item.Title = request.Title.Trim();
             item.EventType = Clean(request.EventType, "Other");
             var isClosed = item.EventType.Equals("Closed", StringComparison.OrdinalIgnoreCase);
+            var isHoliday = item.EventType.Equals("Holiday", StringComparison.OrdinalIgnoreCase);
             item.Label = isClosed || string.IsNullOrWhiteSpace(request.Label)
                 ? null
                 : request.Label.Trim();
             item.Color = Clean(request.Color, "#356bd6");
             item.StartsAt = request.StartsAt.UtcDateTime;
             item.EndsAt = request.EndsAt.UtcDateTime;
-            item.IsAllDay = request.IsAllDay || isClosed;
-            item.IsBlocked = item.IsAllDay || isClosed;
+            item.IsAllDay = request.IsAllDay || isClosed || isHoliday;
+            item.IsBlocked = item.IsAllDay || isClosed || isHoliday;
+            item.HideEvent = request.HideEvent && !isClosed && !isHoliday;
             item.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
             item.UpdatedUtc = DateTimeOffset.UtcNow;
         }
@@ -322,7 +340,8 @@ namespace webappTemplate.Controllers
         DateTimeOffset StartsAt,
         DateTimeOffset EndsAt,
         bool IsAllDay,
-        string? Notes);
+        string? Notes,
+        bool HideEvent = false);
     public sealed record BookingRequest(
         string Name,
         string Email,

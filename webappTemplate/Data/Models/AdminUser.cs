@@ -11,6 +11,7 @@
         // Generated and verified by Microsoft's
         // PasswordHasher<AdminUser>.
         public required string PasswordHash { get; set; }
+        public bool IsReadOnly { get; set; }
 
         public DateTimeOffset CreatedUtc { get; set; } =
             DateTimeOffset.UtcNow;

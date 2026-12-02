@@ -26,6 +26,9 @@ namespace webappTemplate.Migrations
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsReadOnly")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset?>("LastLoginUtc")
                         .HasColumnType("TEXT");
 
@@ -524,6 +527,9 @@ namespace webappTemplate.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("HideEvent")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsAllDay")
                         .HasColumnType("INTEGER");

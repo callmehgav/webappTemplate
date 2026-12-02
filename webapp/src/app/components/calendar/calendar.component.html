@@ -1,8 +1,8 @@
 <section class="calendar" aria-label="Schedule calendar">
   <header class="calendar-header">
-    <button type="button" (click)="previousMonth()" [disabled]="visibleMonth() <= earliestMonth" aria-label="Previous month">‹</button>
+    <button data-view-only-allowed type="button" (click)="previousMonth()" [disabled]="visibleMonth() <= earliestMonth" aria-label="Previous month">‹</button>
     <h2>{{ monthLabel() }}</h2>
-    <button type="button" (click)="nextMonth()" aria-label="Next month">›</button>
+    <button data-view-only-allowed type="button" (click)="nextMonth()" aria-label="Next month">›</button>
   </header>
 
   <div class="weekday-row" aria-hidden="true">
@@ -16,19 +16,25 @@
       <div class="calendar-week" [style.--event-lanes]="week.lanes">
         @for (day of week.days; track day.key) {
           <button
+            data-view-only-allowed
             type="button"
             class="day-cell"
             [class.outside]="!day.inMonth"
             [class.past]="day.isPast"
             [class.selected]="selectedKey() === day.key"
+            [class.closed]="!!day.closure"
+            [attr.aria-label]="(day.date | date:'fullDate') + (day.closure ? ' · ' + day.closure : '')"
+            [attr.title]="day.closure || null"
             (click)="selectDate(day)">
             <span>{{ day.date.getDate() }}</span>
+            @if (day.closure) { <small class="closure-label">{{ day.closure }}</small> }
           </button>
         }
 
         <div class="event-layer">
           @for (segment of week.segments; track segment.event.id + '-' + segment.column) {
             <button
+              data-view-only-allowed
               type="button"
               class="event-bar"
               [class.start]="segment.startsHere"
@@ -38,6 +44,7 @@
               [style.grid-row]="segment.lane + 1"
               [style.background]="segment.event.color"
               [title]="eventLabel(segment.event)"
+              [attr.aria-label]="eventLabel(segment.event)"
               (click)="selectEvent(segment.event, $event)">
               {{ eventLabel(segment.event) }}
             </button>
@@ -47,3 +54,12 @@
     }
   </div>
 </section>
+<dialog #eventDialog class="event-details" aria-label="Event details" (close)="detailEvent.set(null)">
+  @if (detailEvent(); as event) {
+    <button data-view-only-allowed type="button" class="close-details" (click)="closeDetails()" aria-label="Close event details">×</button>
+    <h3>{{ event.title }}</h3>
+    <p>{{ event.eventType }}@if (event.label) { · {{ event.label }} }</p>
+    <p>{{ event.startsAt | date:(event.isAllDay ? 'fullDate' : 'medium') }} – {{ event.endsAt | date:(event.isAllDay ? 'fullDate' : 'medium') }}</p>
+    @if (event.isAllDay) { <p>All day</p> }
+  }
+</dialog>

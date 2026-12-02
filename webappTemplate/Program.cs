@@ -101,7 +101,7 @@ public class Program
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddHostedService<ScheduleMaintenanceService>();
         builder.Services
-        .AddControllersWithViews()
+        .AddControllersWithViews(options => options.Filters.Add<ReadOnlyAdminFilter>())
         .AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy =

@@ -7,6 +7,7 @@
       </div>
       <app-calendar
         [events]="events()"
+        [businessHours]="config.businessHours"
         [editable]="true"
         (dateSelected)="chooseDate($event)"
         (eventSelected)="editEvent($event)">
@@ -44,7 +45,7 @@
             type="checkbox"
             name="isAllDay"
             [(ngModel)]="editor.isAllDay"
-            [disabled]="editor.eventType.toLowerCase() === 'closed'"
+            [disabled]="alwaysVisible(editor.eventType)"
             (ngModelChange)="allDayChanged($event)" />
           All-day event
         </label>
@@ -68,6 +69,12 @@
         <label>Private notes
           <textarea name="notes" [(ngModel)]="editor.notes" rows="3"></textarea>
         </label>
+
+        <label class="all-day-option">
+          <input type="checkbox" name="hideEvent" [(ngModel)]="editor.hideEvent" [disabled]="alwaysVisible(editor.eventType)" />
+          Hide event from public calendar
+        </label>
+        <p>{{ alwaysVisible(editor.eventType) ? 'Closed days and holidays are always public.' : 'Events are public by default. Hidden events still reserve their time.' }}</p>
 
         <div class="actions">
           <button class="primary" type="submit" [disabled]="saving()">Save event</button>

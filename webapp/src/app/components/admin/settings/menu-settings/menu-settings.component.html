@@ -15,7 +15,7 @@
       <label>Description<textarea [(ngModel)]="config.description" maxlength="1000" rows="3"></textarea></label>
       <button type="button" (click)="saveSettings()">Save menu settings</button>
     </section>
-    <div class="heading"><h3>Manage items</h3><button type="button" (click)="edit()">Add item</button></div>
+    <div class="heading"><h3>Manage items</h3><button data-view-only-allowed type="button" (click)="edit()">Add item</button></div>
     @if (editing(); as item) {
       <section class="settings-card item-editor">
         <h3>{{ item.id ? 'Edit item' : 'New item' }}</h3>
@@ -30,7 +30,7 @@
         <label>Description<textarea [(ngModel)]="item.summary" maxlength="1000" rows="3"></textarea></label>
         @if (item.image) { <img class="preview" [src]="item.image.contentUrl" [alt]="item.title" /><button type="button" class="secondary" (click)="removeImage()">Remove saved photo</button> }
         <label>Item photo<input type="file" accept="image/png,image/webp,image/jpeg,image/gif" (change)="chooseImage($event)" /><small>{{ file()?.name || 'Optional. JPEG, PNG, WebP, or GIF, up to 10 MB.' }}</small></label>
-        <div class="actions"><button type="button" class="secondary" (click)="editing.set(null); file.set(null)">Cancel</button><button type="button" (click)="saveItem()">Save item</button></div>
+        <div class="actions"><button data-view-only-allowed type="button" class="secondary" (click)="editing.set(null); file.set(null)">Cancel</button><button type="button" (click)="saveItem()">Save item</button></div>
       </section>
     }
     <section class="settings-card">
@@ -40,12 +40,12 @@
         <div class="item-row">
           @if (item.image) { <img [src]="item.image.contentUrl" [alt]="item.title" /> }
           <div><strong>{{ item.title }}</strong><small>{{ item.category }} · {{ item.price }} {{ config.currencyCode }}{{ item.isFeatured ? ' · Featured' : '' }}{{ !item.isVisible ? ' · Hidden' : '' }}</small></div>
-          <button type="button" class="secondary" (click)="edit(item)">Edit</button>
+          <button data-view-only-allowed type="button" class="secondary" (click)="edit(item)">Edit</button>
           <button type="button" class="secondary" (click)="remove(item)">Delete</button>
         </div>
       } @empty { <p>No items yet. Add your first menu item.</p> }
     </section>
   </fieldset>
 } @else if (loadError()) {
-  <p role="alert">Menu settings could not be loaded.</p><button type="button" (click)="load()">Retry</button>
+  <p role="alert">Menu settings could not be loaded.</p><button data-view-only-allowed type="button" (click)="load()">Retry</button>
 } @else { <p role="status">Loading menu settings…</p> }

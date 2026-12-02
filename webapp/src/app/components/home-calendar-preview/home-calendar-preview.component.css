@@ -18,14 +18,14 @@ h2 { margin: 0; }
 .calendar-copy > p:not(.eyebrow) { margin: 18px 0 24px; color: var(--text-soft); line-height: 1.7; }
 a { display: inline-flex; gap: 10px; padding: 11px 17px; border-radius: 999px; background: var(--button-color, #356bd6); color: var(--button-text-color, #ffffff); font-size: .84rem; font-weight: 800; text-decoration: none; }
 .calendar-shell { min-width: 0; }
-:host ::ng-deep .calendar-week { min-height: 66px; }
+:host ::ng-deep .calendar-week { min-height: calc(var(--event-lanes) * 22px + 60px); }
 :host ::ng-deep .day-cell { padding: 5px; }
 :host ::ng-deep .calendar-header { padding: 12px 15px; }
 
 @media (max-width: 900px) {
-  .calendar-preview { grid-template-columns: 1fr; }
+  .calendar-preview { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .calendar-shell { overflow-x: auto; }
-  app-calendar { display: block; min-width: 560px; }
+  .calendar-preview { padding: 24px 16px; }
+  app-calendar { display: block; min-width: 0; }
 }
