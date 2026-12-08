@@ -48,8 +48,13 @@ static class GuestVerification
         http.Response.Body = new MemoryStream();
         var controller = new AdminController(database, hasher, new InsightsService(database), NullLogger<AdminController>.Instance)
         { ControllerContext = new ControllerContext { HttpContext = http } };
+        var insightsController = new InsightsController(new InsightsService(database));
+        Check(Body(await insightsController.GetSummary(default)).GetProperty("guest-logins").GetInt64() == 0,
+            "Insights reports zero guest logins before the first successful sign-in");
         var login = await controller.Login(new AdminLoginRequest { Username = "guest", Password = "justlooking" }, default);
         Check(login is OkObjectResult && Body(login).GetProperty("isReadOnly").GetBoolean(), "Guest can log in as view-only");
+        Check(Body(await insightsController.GetSummary(default)).GetProperty("guest-logins").GetInt64() == 1,
+            "A successful guest login increments the guest insight");
         var cookie = http.Response.Headers.SetCookie.ToString().Split(';')[0];
         Check(!string.IsNullOrEmpty(cookie), "Guest login issues an authentication cookie");
         using var sessionScope = provider.CreateScope();
@@ -63,6 +68,15 @@ static class GuestVerification
         Check(Body(controller.GetSession()).GetProperty("isReadOnly").GetBoolean(), "Session restoration reports view-only access");
         Check(await controller.Login(new AdminLoginRequest { Username = "guest", Password = "wrong" }, default) is UnauthorizedObjectResult,
             "An incorrect guest password is rejected");
+        Check(Body(await insightsController.GetSummary(default)).GetProperty("guest-logins").GetInt64() == 1,
+            "Rejected guest logins do not increment the guest insight");
+        var ownerHttp = new DefaultHttpContext { RequestServices = loginScope.ServiceProvider };
+        ownerHttp.Response.Body = new MemoryStream();
+        controller.ControllerContext = new ControllerContext { HttpContext = ownerHttp };
+        Check(await controller.Login(new AdminLoginRequest { Username = owner.Username, Password = "owner-test-password" }, default) is OkObjectResult,
+            "An administrator can still log in");
+        Check(Body(await insightsController.GetSummary(default)).GetProperty("guest-logins").GetInt64() == 1,
+            "Administrator logins do not increment the guest insight");
 
         var filter = new ReadOnlyAdminFilter();
         var actions = typeof(AdminController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type))

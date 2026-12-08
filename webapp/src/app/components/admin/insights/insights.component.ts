@@ -37,6 +37,7 @@ export class InsightsComponent implements OnInit {
     'page-views',
     'button-clicks',
     'login-attempts',
+    'guest-logins',
     'invalid-login-attempts',
     'active-sessions'
   ];
@@ -46,6 +47,7 @@ export class InsightsComponent implements OnInit {
     'page-views': 'Page Views',
     'button-clicks': 'Button Clicks',
     'login-attempts': 'Login Attempts',
+    'guest-logins': 'Guest Logins',
     'invalid-login-attempts': 'Invalid Login Attempts',
     'active-sessions': 'Active Sessions'
   };

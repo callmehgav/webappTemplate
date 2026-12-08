@@ -61,6 +61,8 @@ namespace webappTemplate.Controllers
                 await _insightsService.GetAllAsync(
                     cancellationToken);
 
+            insights.TryAdd("guest-logins", 0);
+
             return Ok(insights);
         }
     }

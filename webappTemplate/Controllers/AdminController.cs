@@ -157,6 +157,14 @@ namespace webappTemplate.Controllers
                     AllowRefresh = false
                 });
 
+            if (administrator.IsReadOnly)
+            {
+                await _insightsService.AddAsync(
+                    "guest-logins",
+                    1,
+                    cancellationToken);
+            }
+
             _logger.LogInformation(
                 "Administrator {AdministratorId} logged in.",
                 administrator.Id);
