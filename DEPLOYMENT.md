@@ -21,6 +21,18 @@ its own Railway or custom domain without rebuilding domain-specific URLs.
 
 ## Administrator login recovery
 
+Signed-in administrators can change their own password in **Account Settings**
+in the admin control panel. The form requires the current password and a matching
+new password of 8–128 characters. Guest accounts cannot change passwords.
+The current browser stays signed in; other sessions are rejected on their next
+request. Password change attempts are limited to five per account per minute
+per application instance.
+
+Deploying this feature requires existing sessions to sign in again once, because
+older cookies do not contain the password version used to invalidate sessions.
+No database migration is required. Keep `ADMIN_RESET_PASSWORD` unset during normal
+operation, or startup recovery will overwrite a password changed in settings.
+
 The Dockerfile starts `dotnet webappTemplate.dll`, which does not read
 `Properties/launchSettings.json`. Leave Railway's custom Start Command blank
 to use this entry point. If another deployment uses `dotnet run`, add
@@ -57,6 +69,12 @@ HTTPS certificate after DNS verification. Squarespace supplies DNS for this
 subdomain; Railway hosts the application.
 
 ## Future demos
+
+The template includes 50 self-hosted font families and their licenses under
+`webapp/src/assets/fonts`. They deploy with the static website; no font API keys,
+external font calls, or font downloads during builds are required. The same
+catalog is embedded into the backend for validation. Preserve the Dockerfile's
+catalog copy step and the bundled font assets when creating new branches.
 
 Give each demo a separate service, volume, admin credentials, and domain so its
 content and accounts stay independent. Start with a fresh database for each demo.

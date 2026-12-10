@@ -368,6 +368,7 @@ FodyWeavers.xsd
 
 
 # SQLite database files
+.verification/font-build/
 *.db
 *.db-shm
 *.db-wal

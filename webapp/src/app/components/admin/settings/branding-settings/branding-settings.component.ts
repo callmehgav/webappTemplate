@@ -23,7 +23,8 @@ import {
 import { SiteBrandingService } from '../../../../services/site-branding.service';
 import { CustomFont } from '../../../../services/public-api.service';
 import { firstValueFrom, take } from 'rxjs';
-import { BUILT_IN_FONTS } from '../../../../services/font-options';
+import { FONT_PAIRINGS } from '../../../../services/font-options';
+import { FontPickerComponent } from '../../../ui/font-picker/font-picker.component';
 
 interface AdminMediaItem {
   id: string;
@@ -35,7 +36,7 @@ interface AdminMediaItem {
 
 @Component({
   selector: 'app-branding-settings',
-  imports: [HeroSettingsComponent, FormsModule, ColorPickerComponent],
+  imports: [HeroSettingsComponent, FormsModule, ColorPickerComponent, FontPickerComponent],
   templateUrl: './branding-settings.component.html',
   styleUrls: ['./branding-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -86,13 +87,23 @@ export class BrandingSettingsComponent implements OnInit, OnDestroy {
   readonly h3FontSize = signal(30);
   readonly h3Color = signal('#514252');
   readonly typographySample = signal('Test Text');
-  readonly fontOptions = BUILT_IN_FONTS;
+  readonly fontPairings = FONT_PAIRINGS;
   readonly customFonts = signal<CustomFont[]>([]);
   readonly customFontFile = signal<File | null>(null);
   readonly customFontName = signal('');
   readonly fontSaving = signal(false);
   readonly fontError = signal('');
   readonly fontSuccess = signal('');
+
+  applyFontPairing(id: string): void {
+    const pairing = this.fontPairings.find(pair => pair.id === id);
+    if (!pairing) return;
+    this.h1FontFamily.set(pairing.heading);
+    this.h2FontFamily.set(pairing.heading);
+    this.h3FontFamily.set(pairing.heading);
+    this.pFontFamily.set(pairing.body);
+    this.backgroundSuccessMessage.set('Pairing previewed. Save typography to apply it to your website.');
+  }
 
   chooseCustomFont(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0] ?? null;

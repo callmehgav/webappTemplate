@@ -12,7 +12,8 @@ import { ServicesSettingsComponent } from '../settings/services-settings/service
 import { MenuSettingsComponent } from '../settings/menu-settings/menu-settings.component';
 import { HeaderSettingsComponent } from '../settings/header-settings/header-settings.component';
 import { ViewOnlyAdminDirective } from '../view-only-admin.directive';
-type AdminSectionId = 'insights' | 'schedule' | 'branding' | 'header' | 'gallery' | 'services' | 'home-features' | 'social-links' | 'email' | 'menu';
+import { AccountSettingsComponent } from '../settings/account-settings/account-settings.component';
+type AdminSectionId = 'insights' | 'schedule' | 'branding' | 'header' | 'gallery' | 'services' | 'home-features' | 'social-links' | 'email' | 'menu' | 'account';
 
 interface AdminSection {
   id: AdminSectionId;
@@ -88,13 +89,19 @@ export class AdminPanelComponent {
       label: 'Email Delivery',
       description: 'Configure contact form delivery',
       component: EmailSettingsComponent
+    },
+    {
+      id: 'account',
+      label: 'Account Settings',
+      description: 'Change your administrator password',
+      component: AccountSettingsComponent
     }
   ];
 
   readonly navigationGroups = [
     { label: 'Website design', sections: this.orderedSections('branding', 'header') },
     { label: 'Component control', sections: this.orderedSections('home-features', 'schedule', 'gallery', 'services', 'menu', 'social-links') },
-    { label: '', sections: this.orderedSections('email', 'insights') }
+    { label: '', sections: this.orderedSections('email', 'account', 'insights') }
   ];
 
   private orderedSections(...ids: AdminSectionId[]): AdminSection[] {

@@ -1,5 +1,8 @@
 ﻿using System.Text.Json;
 using webappTemplate;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using webappTemplate.Data;
 using webappTemplate.Data.Models;
 using webappTemplate.Services;
@@ -69,6 +72,7 @@ public class Program
 
                 options.ExpireTimeSpan = TimeSpan.FromHours(1);
                 options.SlidingExpiration = false;
+                options.Events.OnValidatePrincipal = AdminSession.ValidateAsync;
 
                 options.Events.OnRedirectToLogin = context =>
                 {
@@ -88,6 +92,20 @@ public class Program
             });
 
         builder.Services.AddAuthorization();
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy("change-admin-password", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                        ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0
+                    }));
+        });
 
 
         builder.Services.AddMemoryCache();
@@ -139,6 +157,7 @@ public class Program
         app.UseCors("AllowAngularApp");
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseRateLimiter();
         app.UseDefaultFiles();
         app.UseStaticFiles();
 

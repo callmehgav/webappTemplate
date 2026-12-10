@@ -280,14 +280,21 @@
     <input type="text" [value]="typographySample()" (input)="typographySample.set($any($event.target).value)" maxlength="80" />
   </label>
 
+  <label class="sample-text-field">Start with a font pairing
+    <select #pairingSelect (change)="applyFontPairing(pairingSelect.value)">
+      <option value="">Choose a heading and body combination…</option>
+      @for (pairing of fontPairings; track pairing.id) {
+        <option [value]="pairing.id">{{ pairing.name }} · {{ pairing.heading }} + {{ pairing.body }}</option>
+      }
+    </select>
+  </label>
+  <p>Pairings update H1, H2, H3, and body fonts. Hero fonts are chosen separately.</p>
+
   <div class="type-grid">
     <section class="type-control">
       <span class="eyebrow">H1</span>
-      <label>Font
-        <select [ngModel]="h1FontFamily()" (ngModelChange)="h1FontFamily.set($event)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
-        </select>
-      </label>
+      <app-font-picker label="H1 font" [value]="h1FontFamily()" (valueChange)="h1FontFamily.set($event)"
+        [customFonts]="customFonts()" [sample]="typographySample()" [disabled]="isBackgroundSaving()" />
       <label>Size <input type="number" min="36" max="140" [value]="h1FontSize()" (input)="h1FontSize.set(+$any($event.target).value)" /></label>
       <div class="type-color-control"><span>Color</span><app-color-picker label="H1 color" [value]="h1Color()" (valueChange)="h1Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h1FontFamily()" [style.font-size.px]="h1FontSize()" [style.color]="h1Color()">{{ typographySample() }}</div>
@@ -295,11 +302,8 @@
 
     <section class="type-control">
       <span class="eyebrow">H2</span>
-      <label>Font
-        <select [ngModel]="h2FontFamily()" (ngModelChange)="h2FontFamily.set($event)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
-        </select>
-      </label>
+      <app-font-picker label="H2 font" [value]="h2FontFamily()" (valueChange)="h2FontFamily.set($event)"
+        [customFonts]="customFonts()" [sample]="typographySample()" [disabled]="isBackgroundSaving()" />
       <label>Size <input type="number" min="28" max="96" [value]="h2FontSize()" (input)="h2FontSize.set(+$any($event.target).value)" /></label>
       <div class="type-color-control"><span>Color</span><app-color-picker label="H2 color" [value]="h2Color()" (valueChange)="h2Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h2FontFamily()" [style.font-size.px]="h2FontSize()" [style.color]="h2Color()">{{ typographySample() }}</div>
@@ -307,18 +311,16 @@
 
     <section class="type-control">
       <span class="eyebrow">H3</span>
-      <label>Font
-        <select [ngModel]="h3FontFamily()" (ngModelChange)="h3FontFamily.set($event)">
-          @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
-        </select>
-      </label>
+      <app-font-picker label="H3 font" [value]="h3FontFamily()" (valueChange)="h3FontFamily.set($event)"
+        [customFonts]="customFonts()" [sample]="typographySample()" [disabled]="isBackgroundSaving()" />
       <label>Size <input type="number" min="20" max="64" [value]="h3FontSize()" (input)="h3FontSize.set(+$any($event.target).value)" /></label>
       <div class="type-color-control"><span>Color</span><app-color-picker label="H3 color" [value]="h3Color()" (valueChange)="h3Color.set($event)" /></div>
       <div class="type-sample" [style.font-family]="h3FontFamily()" [style.font-size.px]="h3FontSize()" [style.color]="h3Color()">{{ typographySample() }}</div>
     </section>
     <section class="type-control paragraph-control">
  <span class="eyebrow">Paragraphs &amp; section labels</span>
- <label>Font <select [ngModel]="pFontFamily()" (ngModelChange)="pFontFamily.set($event)">@for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> } @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }</select></label>
+ <app-font-picker label="Body font" [value]="pFontFamily()" (valueChange)="pFontFamily.set($event)"
+   [customFonts]="customFonts()" [sample]="typographySample()" [disabled]="isBackgroundSaving()" />
  <label>Size <input type="number" min="10" max="40" [value]="pFontSize()" (input)="pFontSize.set(+$any($event.target).value)" /></label>
  <div class="type-color-control"><span>Color</span><app-color-picker label="Paragraph color" [value]="pColor()" (valueChange)="pColor.set($event)" /></div>
  <p class="typography-preview" [style.font-family]="pFontFamily()" [style.font-size.px]="pFontSize()" [style.color]="pColor()">{{ typographySample() }}</p>

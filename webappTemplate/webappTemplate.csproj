@@ -8,6 +8,8 @@
 
   <ItemGroup>
 
+    <PackageReference Include="AWSSDK.S3" Version="3.7.*" />
+
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.31" />
 
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.31">
@@ -23,6 +25,7 @@
 
   <ItemGroup>
     <Folder Include="Migrations\" />
+    <EmbeddedResource Include="..\webapp\src\assets\fonts\catalog.json" LogicalName="webappTemplate.FontCatalog.json" />
   </ItemGroup>
 
 </Project>

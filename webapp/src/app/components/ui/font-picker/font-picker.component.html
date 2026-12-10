@@ -1,0 +1,38 @@
+<span class="field-label">{{ label() }}</span>
+<details #menu (toggle)="expanded.set(menu.open)">
+  <summary [attr.aria-label]="label() + ': ' + selectedName()">
+    <span [style.font-family]="stack(value())">{{ selectedName() }}</span>
+    <span class="browse-hint">Browse fonts</span>
+  </summary>
+  @if (expanded()) {
+    <div class="font-browser">
+      <div class="filters">
+        <label>Search fonts
+          <input type="search" [value]="query()" (input)="search($any($event.target).value)"
+            placeholder="Name or style…" data-view-only-allowed>
+        </label>
+        <label>Style
+          <select [value]="category()" (change)="filter($any($event.target).value)" data-view-only-allowed>
+            @for (style of categories(); track style) { <option [value]="style">{{ style }}</option> }
+          </select>
+        </label>
+      </div>
+      <p class="results-count" aria-live="polite">{{ matches().length }} fonts · Page {{ page() + 1 }} of {{ pages() }}</p>
+      <div class="font-results" role="group" [attr.aria-label]="label() + ' options'">
+        @for (font of visibleFonts(); track font.family) {
+          <button type="button" class="font-option" [class.selected]="font.family === value()"
+            [attr.aria-pressed]="font.family === value()" [attr.aria-label]="'Select ' + (font.name || font.family)"
+            [disabled]="disabled()" (click)="choose(font.family, menu)">
+            <span class="font-meta"><strong>{{ font.name || font.family }}</strong><span>{{ font.category }}</span></span>
+            <span class="font-sample" [style.font-family]="stack(font.family)">{{ sample() || 'The quick brown fox' }}</span>
+          </button>
+        } @empty { <p class="empty">No fonts match. Try another name or style.</p> }
+      </div>
+      <div class="pagination">
+        <button type="button" [disabled]="page() === 0" (click)="page.set(page() - 1)" data-view-only-allowed>Previous</button>
+        <button type="button" [disabled]="page() + 1 >= pages()" (click)="page.set(page() + 1)" data-view-only-allowed>Next</button>
+      </div>
+      <p class="help">50 fonts included. System fonts depend on the visitor’s device. Your uploaded fonts appear under Custom uploads.</p>
+    </div>
+  }
+</details>

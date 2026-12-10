@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CustomFont } from './public-api.service';
 import { environment } from '../../environments/environment';
+import { fontStack } from './font-options';
 
 @Injectable({
   providedIn: 'root'
@@ -103,10 +104,7 @@ export class SiteBrandingService {
   }
 
   fontStack(font: string): string {
-    if (font === 'Caveat') return '"Caveat", "Segoe Print", cursive';
-    if (font === 'system-ui') return 'system-ui, sans-serif';
-    const safe = font.replace(/["'\\]/g, '');
-    return `"${safe}", Georgia, serif`;
+    return fontStack(font);
   }
 
   private escapeCssUrl(value: string): string {

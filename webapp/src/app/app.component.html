@@ -1,5 +1,12 @@
 @if (isAdminPanelOpen) {
-  <app-admin-panel (closed)="closeAdminPanel()"></app-admin-panel>
+  @defer (on immediate) {
+    <app-admin-panel (closed)="closeAdminPanel()"></app-admin-panel>
+  } @loading {
+    <p role="status">Opening settings…</p>
+  } @error {
+    <p role="alert">Settings could not be loaded. Refresh the page and try again.</p>
+    <button type="button" (click)="closeAdminPanel()">Back to website</button>
+  }
 } @else {
   @if (showHeader) {
     <app-header (adminRequested)="openAdminPanel()"></app-header>

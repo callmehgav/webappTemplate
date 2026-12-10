@@ -1,0 +1,55 @@
+<section class="account-settings">
+  <h3>Change password</h3>
+  <p>Update the password for <strong>{{ auth.username() }}</strong>. Use a unique password between 8 and 128 characters.</p>
+
+  @if (auth.isReadOnly()) {
+    <p class="notice" role="status">This guest account is view-only. Password changes are disabled.</p>
+  }
+
+  <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
+    <fieldset [disabled]="saving() || auth.isReadOnly()">
+      <legend class="visually-hidden">Change your administrator password</legend>
+      <input type="text" name="username" [value]="auth.username()" autocomplete="username" hidden>
+      <label for="current-password">Current password</label>
+      <div class="password-field">
+        <input id="current-password" name="currentPassword" [type]="showCurrentPassword() ? 'text' : 'password'" autocomplete="current-password"
+          [(ngModel)]="currentPassword" required>
+        <button type="button" class="password-toggle" aria-controls="current-password"
+          [attr.aria-label]="showCurrentPassword() ? 'Hide current password' : 'Show current password'"
+          [attr.aria-pressed]="showCurrentPassword()" (click)="showCurrentPassword.set(!showCurrentPassword())">
+          {{ showCurrentPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <label for="new-password">New password</label>
+      <div class="password-field">
+        <input id="new-password" name="newPassword" [type]="showNewPassword() ? 'text' : 'password'" autocomplete="new-password"
+          [(ngModel)]="newPassword" minlength="8" maxlength="128" aria-describedby="password-help" required>
+        <button type="button" class="password-toggle" aria-controls="new-password"
+          [attr.aria-label]="showNewPassword() ? 'Hide new password' : 'Show new password'"
+          [attr.aria-pressed]="showNewPassword()" (click)="showNewPassword.set(!showNewPassword())">
+          {{ showNewPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <p id="password-help" class="help">A long passphrase works well. Choose a password different from your current one.</p>
+
+      <label for="confirm-password">Confirm new password</label>
+      <div class="password-field">
+        <input id="confirm-password" name="confirmPassword" [type]="showConfirmPassword() ? 'text' : 'password'" autocomplete="new-password"
+          [(ngModel)]="confirmPassword" minlength="8" maxlength="128" required>
+        <button type="button" class="password-toggle" aria-controls="confirm-password"
+          [attr.aria-label]="showConfirmPassword() ? 'Hide password confirmation' : 'Show password confirmation'"
+          [attr.aria-pressed]="showConfirmPassword()" (click)="showConfirmPassword.set(!showConfirmPassword())">
+          {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <button type="submit" [disabled]="passwordForm.invalid || saving() || auth.isReadOnly()">
+        {{ saving() ? 'Updating password…' : 'Update password' }}
+      </button>
+    </fieldset>
+  </form>
+
+  @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="notice success" role="status">{{ success() }}</p> }
+</section>

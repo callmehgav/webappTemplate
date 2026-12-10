@@ -7,7 +7,7 @@ import { HttpParams } from '@angular/common/http';
 import { firstValueFrom, of, switchMap, take } from 'rxjs';
 import { AdminApiService } from '../../../../services/admin-api.service';
 import { CustomFont, HomeFeatureSettings, MediaUsage, PublicApiService, PublicMediaItem } from '../../../../services/public-api.service';
-import { BUILT_IN_FONTS } from '../../../../services/font-options';
+import { FontPickerComponent } from '../../../ui/font-picker/font-picker.component';
 import { ProductImageLayout, ProductImageLayoutService } from '../../../../services/product-image-layout.service';
 import { SitePreviewComponent } from '../site-preview/site-preview.component';
 import { ConfirmationService } from '../../../../services/confirmation.service';
@@ -21,7 +21,7 @@ export const HERO_SETTING_KEYS = ['heroStyle', 'heroEyebrow', 'heroTitle', 'hero
 
 @Component({
   selector: 'app-hero-settings',
-  imports: [FormsModule, SitePreviewComponent, NgTemplateOutlet, ColorPickerComponent],
+  imports: [FormsModule, SitePreviewComponent, NgTemplateOutlet, ColorPickerComponent, FontPickerComponent],
   templateUrl: './hero-settings.component.html',
   styleUrls: ['./hero-settings.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -40,7 +40,6 @@ export class HeroSettingsComponent implements OnInit, OnDestroy {
   readonly productFile = signal<File | null>(null);
   readonly productPreview = signal<string | null>(null);
   readonly previewImageLayout = signal<ProductImageLayout>('cutout');
-  readonly fontOptions = BUILT_IN_FONTS;
   private readonly loadedFonts = signal<CustomFont[]>([]);
   readonly customFonts = computed(() => this.importedFonts() ?? this.loadedFonts());
   readonly previewProduct = computed<PublicMediaItem | null>(() => {

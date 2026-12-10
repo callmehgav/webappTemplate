@@ -34,18 +34,14 @@
         <div class="hero-text-controls">
           <section class="hero-text-block">
             <label>Top hero text<textarea [(ngModel)]="config.heroTopText" maxlength="250" rows="2" placeholder="The first part of your headline"></textarea></label>
-            <label>Top text font<select [(ngModel)]="config.heroTopFontFamily">
-              @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
-              @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
-            </select></label>
+            <app-font-picker label="Top text font" [value]="config.heroTopFontFamily" (valueChange)="config.heroTopFontFamily = $event"
+              [customFonts]="customFonts()" [sample]="config.heroTopText || 'Your headline'" [disabled]="saving()" />
             <label>Top text size (px)<input type="number" min="12" max="200" step="1" [(ngModel)]="config.heroTopFontSize" /></label>
           </section>
           <section class="hero-text-block">
             <label>Bottom hero text<textarea [(ngModel)]="config.heroBottomText" maxlength="250" rows="2" placeholder="The second part of your headline"></textarea></label>
-            <label>Bottom text font<select [(ngModel)]="config.heroBottomFontFamily">
-              @for (font of fontOptions; track font) { <option [value]="font">{{ font }}</option> }
-              @for (font of customFonts(); track font.id) { <option [value]="font.family">{{ font.name }} (custom)</option> }
-            </select></label>
+            <app-font-picker label="Bottom text font" [value]="config.heroBottomFontFamily" (valueChange)="config.heroBottomFontFamily = $event"
+              [customFonts]="customFonts()" [sample]="config.heroBottomText || 'Your headline'" [disabled]="saving()" />
             <label>Bottom text size (px)<input type="number" min="12" max="200" step="1" [(ngModel)]="config.heroBottomFontSize" /></label>
           </section>
           <small>These fonts and sizes apply only to the hero. Imported fonts are available here after importing them at the bottom of Site Styles. Leave either text block empty to hide it.</small>

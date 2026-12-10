@@ -14,6 +14,7 @@ WORKDIR /app
 
 COPY *.sln .
 COPY webappTemplate/*.csproj ./webappTemplate/
+COPY webapp/src/assets/fonts/catalog.json ./webapp/src/assets/fonts/catalog.json
 RUN dotnet restore
 
 COPY webappTemplate/ ./webappTemplate/

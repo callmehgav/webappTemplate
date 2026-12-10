@@ -58,6 +58,8 @@ Check(events.GetArrayLength() == 4 && events.GetRawText().Contains("Now public")
     "An existing hidden event can be made public again");
 
 await GuestVerification.Run(database);
+await PasswordVerification.Run(database);
+await FontVerification.Run(database);
 
 sealed class NoEmail : IEmailService
 {

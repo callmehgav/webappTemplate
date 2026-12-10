@@ -1,0 +1,440 @@
+{
+  "fonts": [
+    {
+      "family": "Inter",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Roboto",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Open Sans",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Lato",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    {
+      "family": "Montserrat",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Poppins",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Nunito Sans",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Raleway",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Work Sans",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "DM Sans",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Manrope",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Outfit",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Quicksand",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Josefin Sans",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Space Grotesk",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Barlow",
+      "category": "Sans serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Playfair Display",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Lora",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Merriweather",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Libre Baskerville",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "DM Serif Display",
+      "category": "Serif",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Cormorant Garamond",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Crimson Pro",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Spectral",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Bodoni Moda",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Fraunces",
+      "category": "Serif",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Caveat",
+      "category": "Handwritten",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Dancing Script",
+      "category": "Handwritten",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Pacifico",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Sacramento",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Great Vibes",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Allura",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Satisfy",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Kalam",
+      "category": "Handwritten",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    {
+      "family": "Patrick Hand",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Shadows Into Light",
+      "category": "Handwritten",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Bebas Neue",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Oswald",
+      "category": "Display",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Anton",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Righteous",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Abril Fatface",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Lobster",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Fredoka",
+      "category": "Display",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Comfortaa",
+      "category": "Display",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Alfa Slab One",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "Special Elite",
+      "category": "Display",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "family": "JetBrains Mono",
+      "category": "Monospace",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Space Mono",
+      "category": "Monospace",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    {
+      "family": "IBM Plex Mono",
+      "category": "Monospace",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    },
+    {
+      "family": "Fira Code",
+      "category": "Monospace",
+      "weights": [
+        400,
+        600,
+        700
+      ]
+    }
+  ],
+  "systemFonts": [
+    "Georgia",
+    "Times New Roman",
+    "Trebuchet MS",
+    "Arial",
+    "Verdana",
+    "system-ui",
+    "Tahoma",
+    "Segoe UI",
+    "Calibri",
+    "Cambria",
+    "Garamond",
+    "Palatino Linotype",
+    "Book Antiqua",
+    "Courier New",
+    "Lucida Console",
+    "Impact",
+    "Century Gothic"
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "inter": {
+    "package": "@fontsource/inter",
+    "version": "5.3.1",
+    "sha256": "8c63282ca89707fe1cea095ef2f058818d401d5272ca7d5bdbf2b779de85dc65",
+    "license": "OFL-1.1"
+  },
+  "roboto": {
+    "package": "@fontsource/roboto",
+    "version": "5.3.1",
+    "sha256": "d46077283a3cb59a489a1693d073c872b9a2dfb67ae4b0d8c996ab225d3677dd",
+    "license": "OFL-1.1"
+  },
+  "open-sans": {
+    "package": "@fontsource/open-sans",
+    "version": "5.3.1",
+    "sha256": "5114f0012711fba0c93e0e138d0c556cef63a549216a88f05a849b07855a7878",
+    "license": "OFL-1.1"
+  },
+  "lato": {
+    "package": "@fontsource/lato",
+    "version": "5.3.1",
+    "sha256": "2e34b415f4e11d19e8d664e28cc9727366abb1ebaebc7c2fa0fc8fa3f457b8ce",
+    "license": "OFL-1.1"
+  },
+  "montserrat": {
+    "package": "@fontsource/montserrat",
+    "version": "5.3.1",
+    "sha256": "cfb35cdcd5ac164b45681b517c9a0def1218ec4a3319a2451f525a7b49d79369",
+    "license": "OFL-1.1"
+  },
+  "poppins": {
+    "package": "@fontsource/poppins",
+    "version": "5.3.1",
+    "sha256": "53bade8f81e1527273455c9299d97b1aa91b74f68014bffae6f3583d73de66c1",
+    "license": "OFL-1.1"
+  },
+  "nunito-sans": {
+    "package": "@fontsource/nunito-sans",
+    "version": "5.3.1",
+    "sha256": "dcd152ad90ba185aca51689164d6acf5f399363d60cb46ef2019c98a9c791da5",
+    "license": "OFL-1.1"
+  },
+  "raleway": {
+    "package": "@fontsource/raleway",
+    "version": "5.3.1",
+    "sha256": "d45f59f8d4deb9fa7c4d325859c15ffdcb9562f6cc46fd4543f008f2a007065a",
+    "license": "OFL-1.1"
+  },
+  "work-sans": {
+    "package": "@fontsource/work-sans",
+    "version": "5.3.1",
+    "sha256": "c1987ff96b862fb976ef592ef9dfa6c477a8361880d6f12b0f4212e3c56df1cf",
+    "license": "OFL-1.1"
+  },
+  "dm-sans": {
+    "package": "@fontsource/dm-sans",
+    "version": "5.3.1",
+    "sha256": "919173bfa525290ec8ef538eac68e91955cadc04ca68a97b57d61f694f735161",
+    "license": "OFL-1.1"
+  },
+  "manrope": {
+    "package": "@fontsource/manrope",
+    "version": "5.3.2",
+    "sha256": "ada3b6716c931e4c22357e261befcca94ab3dab6176023ce47e8f3c5b6f46ca7",
+    "license": "OFL-1.1"
+  },
+  "outfit": {
+    "package": "@fontsource/outfit",
+    "version": "5.3.1",
+    "sha256": "b383429d047c76f717baf3d0033c8e75478a56ddf2b2e672b01ad6eaca783d58",
+    "license": "OFL-1.1"
+  },
+  "quicksand": {
+    "package": "@fontsource/quicksand",
+    "version": "5.3.1",
+    "sha256": "75e06ea1b4d6625940d22805a55c71900b9105e90bb4db0dd1bced5057f5bd0b",
+    "license": "OFL-1.1"
+  },
+  "josefin-sans": {
+    "package": "@fontsource/josefin-sans",
+    "version": "5.3.1",
+    "sha256": "efb125132662b07d88fc5b918c9361e97bc76c7e9ac25ca228bb18497421e927",
+    "license": "OFL-1.1"
+  },
+  "space-grotesk": {
+    "package": "@fontsource/space-grotesk",
+    "version": "5.3.1",
+    "sha256": "cab71672fbb5e5f302ef12092f6240baa18377330d7ad7b948fc5072cc99b862",
+    "license": "OFL-1.1"
+  },
+  "barlow": {
+    "package": "@fontsource/barlow",
+    "version": "5.3.1",
+    "sha256": "3d83afd956abe8a194d66af0d922b2e732e497c3bc65299c1382798c8b2ebaad",
+    "license": "OFL-1.1"
+  },
+  "playfair-display": {
+    "package": "@fontsource/playfair-display",
+    "version": "5.3.1",
+    "sha256": "66323c642ed9f276e58b5adcc2055f0faeae264d39bae7f57b7bfe65017c79b7",
+    "license": "OFL-1.1"
+  },
+  "lora": {
+    "package": "@fontsource/lora",
+    "version": "5.3.1",
+    "sha256": "aabb5c1a78631cd64e1ac372be3ce4fab0704db57da3559549fa622125bae666",
+    "license": "OFL-1.1"
+  },
+  "merriweather": {
+    "package": "@fontsource/merriweather",
+    "version": "5.3.1",
+    "sha256": "d26617c39b351d0beda3d8c1c164e56ae5c70e5e6ef4926796338cc07022cba1",
+    "license": "OFL-1.1"
+  },
+  "libre-baskerville": {
+    "package": "@fontsource/libre-baskerville",
+    "version": "5.3.1",
+    "sha256": "66e10a0809dd9e92deb01819f10a1182fb67bac14629cc9d7fe967cdc53ad22a",
+    "license": "OFL-1.1"
+  },
+  "dm-serif-display": {
+    "package": "@fontsource/dm-serif-display",
+    "version": "5.3.1",
+    "sha256": "70f310c57d63a85780863d10de7178474bf73089ecc9c112fec795edace50ae2",
+    "license": "OFL-1.1"
+  },
+  "cormorant-garamond": {
+    "package": "@fontsource/cormorant-garamond",
+    "version": "5.3.1",
+    "sha256": "f0f6189f44a98c0ed9ff1c818fa51773035715818700bc48d7805bbf0afcc8e6",
+    "license": "OFL-1.1"
+  },
+  "crimson-pro": {
+    "package": "@fontsource/crimson-pro",
+    "version": "5.3.1",
+    "sha256": "044f8abed7cb5e4d34b4d3bb7d56d3d556afbddcfe9aa066227423224776d334",
+    "license": "OFL-1.1"
+  },
+  "spectral": {
+    "package": "@fontsource/spectral",
+    "version": "5.3.1",
+    "sha256": "eaaf1f8e1a4d1ff6ac5265fa8f9f54d6065a486cb498f0fd3b9d26fcb6622ad4",
+    "license": "OFL-1.1"
+  },
+  "bodoni-moda": {
+    "package": "@fontsource/bodoni-moda",
+    "version": "5.3.1",
+    "sha256": "14a3b361a618689763fcc98e05b342f7756acac08c7663e0328eb58fbf081778",
+    "license": "OFL-1.1"
+  },
+  "fraunces": {
+    "package": "@fontsource/fraunces",
+    "version": "5.3.1",
+    "sha256": "e997b467f2521765c0d93d6560e74153b270cbc1777952914e63220c2ccab0b1",
+    "license": "OFL-1.1"
+  },
+  "caveat": {
+    "package": "@fontsource/caveat",
+    "version": "5.3.1",
+    "sha256": "e45d9c06d37a6c24f640e11e4986adb536160b4598ad5e452baa4e6b914583ec",
+    "license": "OFL-1.1"
+  },
+  "dancing-script": {
+    "package": "@fontsource/dancing-script",
+    "version": "5.3.1",
+    "sha256": "902a614f0504486b8ead49e0d866d42da8982d2b42d6e6a5ad0fdaa6d0b6ad6e",
+    "license": "OFL-1.1"
+  },
+  "pacifico": {
+    "package": "@fontsource/pacifico",
+    "version": "5.3.1",
+    "sha256": "3302ece67d58c2ada86a33564bc4a876763aa26169075f30349f621dd900a7f6",
+    "license": "OFL-1.1"
+  },
+  "sacramento": {
+    "package": "@fontsource/sacramento",
+    "version": "5.3.1",
+    "sha256": "1ff5e2847be4d35c1fcd6bb783f8a003d2c7534ee5e580e9a15b508219d66faa",
+    "license": "OFL-1.1"
+  },
+  "great-vibes": {
+    "package": "@fontsource/great-vibes",
+    "version": "5.3.1",
+    "sha256": "6a24dc3690974551d87096bab112d313a02e0a5ce3c2ff3437dc2705b2af1b98",
+    "license": "OFL-1.1"
+  },
+  "allura": {
+    "package": "@fontsource/allura",
+    "version": "5.3.1",
+    "sha256": "bc632cc78682dd6cfe3297eff864acaf4bcbc1ec27f00b0ea508c997cff97ecc",
+    "license": "OFL-1.1"
+  },
+  "satisfy": {
+    "package": "@fontsource/satisfy",
+    "version": "5.3.1",
+    "sha256": "9374a6d5287d6be4fdb2fa425e61f5a056e9a76ac9e11f6a5ca1624f0b70faaf",
+    "license": "Apache-2.0"
+  },
+  "kalam": {
+    "package": "@fontsource/kalam",
+    "version": "5.3.1",
+    "sha256": "6b78c17498ad8cd3a24a6eb899062a262a5984f77809a09e4548b711a335b220",
+    "license": "OFL-1.1"
+  },
+  "patrick-hand": {
+    "package": "@fontsource/patrick-hand",
+    "version": "5.3.1",
+    "sha256": "38e86bec2ce0a2009fccd45765cbf37cf5bd0d39201a1ebf489ba28187849416",
+    "license": "OFL-1.1"
+  },
+  "shadows-into-light": {
+    "package": "@fontsource/shadows-into-light",
+    "version": "5.3.1",
+    "sha256": "879b2c8363aeddd9a1ed20acef058d48061777fe56aae863a320074785f29d4c",
+    "license": "OFL-1.1"
+  },
+  "bebas-neue": {
+    "package": "@fontsource/bebas-neue",
+    "version": "5.3.1",
+    "sha256": "abfcf46d161d95a1addd6c43a0b41dba7b4d60c0a5b3cb20dd7c0c1fd69d8550",
+    "license": "OFL-1.1"
+  },
+  "oswald": {
+    "package": "@fontsource/oswald",
+    "version": "5.3.1",
+    "sha256": "dd99e7be32f8d077559e9cc6b8589450ff976419629330121cd2aa3a073d1322",
+    "license": "OFL-1.1"
+  },
+  "anton": {
+    "package": "@fontsource/anton",
+    "version": "5.3.1",
+    "sha256": "ace4b74a72ace154f9e6a661ccfce76d218770b062542da609ad87fc76f5c087",
+    "license": "OFL-1.1"
+  },
+  "righteous": {
+    "package": "@fontsource/righteous",
+    "version": "5.3.1",
+    "sha256": "d41d7a4d242934dbe4f77b7a8d08e51e50e55de443fe76ac689251ed981fb69b",
+    "license": "OFL-1.1"
+  },
+  "abril-fatface": {
+    "package": "@fontsource/abril-fatface",
+    "version": "5.3.1",
+    "sha256": "601f7a4745b3dd247707e0b3f034966141b310884f9fa42e4b124f17a59fa673",
+    "license": "OFL-1.1"
+  },
+  "lobster": {
+    "package": "@fontsource/lobster",
+    "version": "5.3.1",
+    "sha256": "d377cc7d317e7214eece4a6e0289682e1562e42d0229c6669c84c76f56052a22",
+    "license": "OFL-1.1"
+  },
+  "fredoka": {
+    "package": "@fontsource/fredoka",
+    "version": "5.3.1",
+    "sha256": "d5b5ccdac3cb0fcce8a40fce1bdf913a0671549c08c9336b537d51948c6b6c25",
+    "license": "OFL-1.1"
+  },
+  "comfortaa": {
+    "package": "@fontsource/comfortaa",
+    "version": "5.3.1",
+    "sha256": "2e5461f9e80bcd939bd413606fad44216e1d5f69c250721369e2ea2b16f913ef",
+    "license": "OFL-1.1"
+  },
+  "alfa-slab-one": {
+    "package": "@fontsource/alfa-slab-one",
+    "version": "5.3.1",
+    "sha256": "ac5ec11c08fc1c1dc6b27662d5e9afa7bdec95dd97a0842d607e167b27f39dea",
+    "license": "OFL-1.1"
+  },
+  "special-elite": {
+    "package": "@fontsource/special-elite",
+    "version": "5.3.1",
+    "sha256": "65c50dffec39e6c3b367d2b70243c56de0f06285ae34fdffb353d84b002c392a",
+    "license": "Apache-2.0"
+  },
+  "jetbrains-mono": {
+    "package": "@fontsource/jetbrains-mono",
+    "version": "5.3.1",
+    "sha256": "c9b170431b710b6b45b9753fff28d00aeffd16f5985767862060ad8c93caffcd",
+    "license": "OFL-1.1"
+  },
+  "space-mono": {
+    "package": "@fontsource/space-mono",
+    "version": "5.3.1",
+    "sha256": "46ad0e5c8d35ccd66cd6a822008778b5d5dab6539e6890e76765776a372bdf98",
+    "license": "OFL-1.1"
+  },
+  "ibm-plex-mono": {
+    "package": "@fontsource/ibm-plex-mono",
+    "version": "5.3.2",
+    "sha256": "e73bc289e7aa6fce40fd3b2fae6fe7e2d8c1d3398993eecbf2c7f4d7f45ce4a2",
+    "license": "OFL-1.1"
+  },
+  "fira-code": {
+    "package": "@fontsource/fira-code",
+    "version": "5.3.1",
+    "sha256": "c7e7e4dc2cd60b40a1379a654caf85ced85d839b0eabcc258e147282fda114c8",
+    "license": "OFL-1.1"
+  }
+}

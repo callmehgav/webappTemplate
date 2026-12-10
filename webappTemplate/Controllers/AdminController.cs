@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace webappTemplate.Controllers
 {
@@ -121,41 +122,7 @@ namespace webappTemplate.Controllers
             await _database.SaveChangesAsync(
                 cancellationToken);
 
-            // Permissions are stored inside the encrypted authentication cookie.
-            var claims = new[]
-            {
-                new Claim(
-                    ClaimTypes.NameIdentifier,
-                    administrator.Id.ToString()),
-
-                new Claim(
-                    ClaimTypes.Name,
-                    administrator.Username),
-                new Claim(ReadOnlyAdminFilter.ClaimType, administrator.IsReadOnly ? "true" : "false")
-            };
-
-            var identity =
-                new ClaimsIdentity(
-                    claims,
-                    CookieAuthenticationDefaults
-                        .AuthenticationScheme);
-
-            var principal =
-                new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults
-                    .AuthenticationScheme,
-                principal,
-                new AuthenticationProperties
-                {
-                    // The cookie lasts only for the browser session.
-                    // Program.cs controls its maximum lifetime.
-                    IsPersistent = false,
-
-                    // Require another login after expiration.
-                    AllowRefresh = false
-                });
+            await AdminSession.SignInAsync(HttpContext, administrator);
 
             if (administrator.IsReadOnly)
             {
@@ -212,6 +179,51 @@ namespace webappTemplate.Controllers
                 "Administrator {AdministratorId} logged out.",
                 administratorId);
 
+            return Ok(new { success = true });
+        }
+
+        [Authorize]
+        [EnableRateLimiting("change-admin-password")]
+        [HttpPost("password")]
+        public async Task<IActionResult> ChangePassword(
+            [FromBody] ChangeAdminPasswordRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
+                return Unauthorized();
+
+            var administrator = await _database.AdminUsers.AsNoTracking()
+                .SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
+            if (administrator is null) return Unauthorized();
+            if (administrator.IsReadOnly) return Forbid();
+
+            if (string.IsNullOrWhiteSpace(request.CurrentPassword))
+                return BadRequest(new { message = "Enter your current password." });
+            if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length is < 8 or > 128)
+                return BadRequest(new { message = "Use a new password between 8 and 128 characters." });
+            if (request.NewPassword != request.ConfirmPassword)
+                return BadRequest(new { message = "The new passwords do not match." });
+
+            if (_passwordHasher.VerifyHashedPassword(administrator, administrator.PasswordHash,
+                    request.CurrentPassword) == PasswordVerificationResult.Failed)
+                return BadRequest(new { message = "Your current password is incorrect." });
+            if (request.NewPassword == request.CurrentPassword)
+                return BadRequest(new { message = "Choose a different password from your current one." });
+
+            var previousHash = administrator.PasswordHash;
+            administrator.PasswordHash = _passwordHasher.HashPassword(administrator, request.NewPassword);
+            administrator.UpdatedUtc = DateTimeOffset.UtcNow;
+            // Do not overwrite a concurrent change verified against an older password hash.
+            var updated = await _database.AdminUsers
+                .Where(user => user.Id == id && user.PasswordHash == previousHash && !user.IsReadOnly)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(user => user.PasswordHash, administrator.PasswordHash)
+                    .SetProperty(user => user.UpdatedUtc, administrator.UpdatedUtc), cancellationToken);
+            if (updated != 1)
+                return Conflict(new { message = "Your account changed. Sign in again before retrying." });
+
+            await AdminSession.SignInAsync(HttpContext, administrator);
+            _logger.LogInformation("Administrator {AdministratorId} changed their password.", id);
             return Ok(new { success = true });
         }
 

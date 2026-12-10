@@ -7,6 +7,7 @@ import { ConfirmationService } from '../../../../services/confirmation.service';
 import { HeroSettingsComponent } from '../hero-settings/hero-settings.component';
 import { ToastService } from '../../../../services/toast.service';
 import { By } from '@angular/platform-browser';
+import { FontPickerComponent } from '../../../ui/font-picker/font-picker.component';
 import { HomeFeatureSettings } from '../../../../services/public-api.service';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
@@ -14,6 +15,23 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 describe('Typography reset', () => {
+  it('previews a font pairing without saving or changing hero settings', () => {
+    const put = jasmine.createSpy();
+    TestBed.configureTestingModule({ providers: [BrandingSettingsComponent,
+      { provide: AdminApiService, useValue: { put } },
+      { provide: PublicApiService, useValue: {} },
+      { provide: SiteBrandingService, useValue: {} },
+      { provide: ConfirmationService, useValue: {} }
+    ] });
+    const component = TestBed.inject(BrandingSettingsComponent);
+    component.applyFontPairing('elegant');
+    expect([component.h1FontFamily(), component.h2FontFamily(), component.h3FontFamily()])
+      .toEqual(['Playfair Display', 'Playfair Display', 'Playfair Display']);
+    expect(component.pFontFamily()).toBe('Lato');
+    expect(component.backgroundSuccessMessage()).toContain('Save typography');
+    expect(put).not.toHaveBeenCalled();
+  });
+
   it('keeps saved custom font selections when options arrive, after saving, and when reopening settings', async () => {
     spyOn(BrandingSettingsComponent.prototype, 'ngOnInit').and.stub();
     spyOn(HeroSettingsComponent.prototype, 'ngOnInit').and.stub();
@@ -49,24 +67,25 @@ describe('Typography reset', () => {
       }
       await fixture.whenStable();
       fixture.detectChanges();
-      const selects = Array.from(fixture.nativeElement.querySelectorAll('.type-control select')) as HTMLSelectElement[];
-      expect(selects.length).toBe(4);
-      selects.forEach(select => expect(select.value).toBe(fonts[0].family));
-      const heroFont = fixture.nativeElement.querySelector('app-hero-settings .hero-text-block select') as HTMLSelectElement;
+      const pickers = fixture.debugElement.queryAll(By.css('.type-control app-font-picker'))
+        .map(element => element.componentInstance as FontPickerComponent);
+      expect(pickers.length).toBe(4);
+      pickers.forEach(picker => expect(picker.value()).toBe(fonts[0].family));
+      const heroFont = fixture.debugElement.query(By.css('app-hero-settings .hero-text-block app-font-picker')).componentInstance as FontPickerComponent;
       expect(hero.customFonts()).toEqual(fonts);
-      expect(heroFont.value).toBe(fonts[0].family);
-      const h1 = selects[0];
-      h1.value = 'Georgia'; h1.dispatchEvent(new Event('change'));
+      expect(heroFont.value()).toBe(fonts[0].family);
+      const h1 = pickers[0];
+      h1.valueChange.emit('Georgia');
       await fixture.whenStable();
       expect(component.h1FontFamily()).toBe('Georgia');
-      h1.value = fonts[0].family; h1.dispatchEvent(new Event('change'));
+      h1.valueChange.emit(fonts[0].family);
       await fixture.whenStable();
       component.saveTypography();
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
       expect(put.calls.mostRecent().args[1].h1FontFamily).toBe(fonts[0].family);
-      expect(h1.value).toBe(fonts[0].family);
+      expect(h1.value()).toBe(fonts[0].family);
       expect(component.h1FontFamily()).toBe(fonts[0].family);
       fixture.destroy();
     }
